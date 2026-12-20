@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Medipro · Tu carrera de Medicina en un solo lugar</title>
+<meta name="description" content="Planifica el estudio, lleva tus prácticas, prepara el MIR y explora el hospital virtual de Medipro. Descarga la app para Windows y Android.">
+<meta name="theme-color" content="#050b29">
+<link rel="icon" href="media/brand.webp" type="image/webp">
+<link rel="preload" href="fonts/700Bold.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="media/cosmos.webp" as="image">
+<link rel="preload" href="media/medi.webp" as="image">
+<link rel="stylesheet" href="style.css?v=cielo4k">
+<script src="app.js?v=cielo4k" defer></script>
+<link rel="stylesheet" href="journey.css?v=cielo4k">
+<script src="journey.js?v=cielo4k" defer></script>
+</head>
+<body>
+<div class="readline"></div>
+<a class="skip" href="#funciones">Saltar a las funciones</a>
+<header id="top">
+ <div class="wrap bar">
+  <a class="brand" href="#inicio"><img src="media/brand.webp" alt="" width="45" height="45">Medipro</a>
+  <nav id="menu" aria-label="Principal">
+   <a class="current" href="#inicio">Inicio</a><a href="#funciones">Estudio</a><a href="#medi">Medi</a><a href="#album">Álbum</a><a href="#hospital">Hospital</a><a href="#herramientas">Funciones</a>
+  </nav>
+  <div class="tools"><button class="finder" data-find aria-label="Buscar en Medipro" title="Buscar en Medipro (Ctrl + K)"><i data-icon="search"></i></button><a class="btn topdl" href="#descargar"><i data-icon="download"></i>Descargar</a><button type="button" class="menuBtn circle" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu"><i data-icon="menu"></i></button></div>
+ </div>
+</header>
+<main>
+ <section class="hero night" id="inicio" data-scene="0">
+<div class="backdrops" aria-hidden="true"><div class="space"></div><div class="bloom"></div><div class="asterisms"></div><span class="shoot mA"></span><span class="shoot mB"></span></div><div class="shade"></div>  <div class="wrap intro">
+   <div class="pitch">
+    <button class="release" data-info><i data-icon="spark"></i>Medipro 3.4.0 <span></span> Novedades<i data-icon="chev"></i></button>
+    <div id="copy"><h1>Estudia Medicina<br><em>a tu ritmo.</em></h1>
+     <p>Organiza tus clases, prepara el MIR y dirige tu propio hospital virtual con Medi, el búho que aprende contigo.</p></div>
+    <div class="actions">
+     <a class="btn mainbtn" id="primary" href="#descargar"><i data-icon="download"></i>Descargar Medipro</a>
+     <button class="btn outline" data-film><i data-icon="play"></i>Ver tráiler</button>
+    </div>
+    <div class="os"><span><i data-icon="windows"></i>Windows</span><em></em><span><i data-icon="android"></i>Android</span></div>
+   </div>
+   <div class="flight">
+    <div class="orbit">
+     <div class="comet" aria-hidden="true"><svg viewBox="0 0 640 640" fill="none">
+      <defs><linearGradient id="tail"><stop stop-color="#ffcf98" stop-opacity="0"/><stop offset=".18" stop-color="#ffdfae"/><stop offset=".52" stop-color="#fff5c3"/><stop offset=".9" stop-color="#fff2b0"/><stop offset="1" stop-color="#c5caff" stop-opacity="0"/></linearGradient></defs>
+      <path d="M578 144 C 345 143 -58 370 47 449 S 540 380 623 283" stroke="url(#tail)" opacity=".75" stroke-width="1.5"/>
+      <path d="M576 142 C 347 134 -42 385 56 458 S 489 395 623 283" stroke="url(#tail)" stroke-width="2.5" stroke-dasharray="0.1 9" stroke-linecap="round" opacity=".8"/>
+      <path class="sparkPath" d="M578 144 C 345 143 -58 370 47 449 S 540 380 623 283" stroke="url(#tail)" stroke-width="3" stroke-linecap="round" stroke-dasharray="48 1450"/>
+     </svg></div>
+     <span class="glint g1"></span><span class="glint g2"></span><span class="glint g3"></span><span class="glint g4"></span><span class="glint g5"></span>
+     <button type="button" class="fly" aria-label="Saluda a Medi"><img class="actor shown" data-actor="medi" src="media/medi.webp" fetchpriority="high" alt="Medi, el búho azul con birrete, bata y fonendoscopio"></button>
+     <div class="hello" role="status"></div>
+    </div>
+   </div>
+  </div>
+  <div class="heroFoot wrap">
+   <a href="#funciones" class="scroll"><span class="mouse"></span>Explorar</a>
+   <div class="worlds" aria-label="Escenarios de Medi" role="group">
+<button aria-pressed="true"><i data-icon="spark"></i>Inicio</button><button aria-pressed="false"><i data-icon="clock"></i>Enfoque</button><button aria-pressed="false"><i data-icon="hospital"></i>Hospital</button><button aria-pressed="false"><i data-icon="heart"></i>Medi</button>   </div>
+   <div class="controls">
+    <button id="sound" class="circle" aria-pressed="false" aria-label="Activar sonido" title="Activar sonido"><i data-icon="mute"></i></button>
+    <button id="motion" class="circle" aria-label="Pausar animaciones" title="Pausar animaciones"><i data-icon="pause"></i></button>
+   </div>
+  </div>
+ </section>
+
+<section class="pad paper" id="funciones">
+ <div class="wrap">
+ <div class="title center reveal"><div class="kicker"><i data-icon="layout"></i>Medipro por dentro</div><h2>Un día con Medipro</h2><p>Marca una tarea, consulta el horario o empieza un pomodoro. Aquí puedes probar las vistas de la app con datos de ejemplo.</p></div>
+ <div class="samples reveal">
+ <div class="demoNav" role="group" aria-label="Vistas de la demostración"></div>
+ <div class="demoWindow">
+ <div class="framebar"><span><img src="media/brand.webp" alt=""> Medipro</span><strong id="viewName">Hoy</strong><button class="circle" id="theme" aria-label="Cambiar tema de la demo"><i data-icon="moon"></i></button></div>
+ <iframe title="Medipro · Estudio" id="estudioApp" src="estudio.html" loading="lazy"></iframe>
+ </div>
+ <p class="demohint" id="viewHint" aria-live="polite"></p>
+ </div></div>
+</section>
+<section class="night pad brain" id="medi">
+ <div class="wrap">
+ <div class="title center reveal"><div class="kicker"><i data-icon="spark"></i>El cerebro de Medi</div><h2>Un búho que <span class="gradient">aprende de ti.</span></h2>
+ <p>Toca un área de la red para ver qué ha aprendido Medi sobre los hábitos de estudio de Lucía.</p></div>
+ <div class="brainframe reveal"><iframe id="brainApp" title="El cerebro de Medi" src="cerebro.html" loading="lazy"></iframe></div>
+ <p class="demohint">Ejemplo con sesiones simuladas. En la app puedes corregir lo que aprende Medi o borrar su memoria.</p>
+ </div>
+</section>
+ <section id="gestos" class="emotions night">
+   <div class="wrap">
+    <div class="title center reveal"><div class="kicker"><i data-icon="heart"></i>Las expresiones de Medi</div><h2>¿Cómo llevas el día?</h2></div>
+    <div class="faces reveal"><button class="circle" id="prevPose" aria-label="Expresión anterior"><i data-icon="left"></i></button>
+     <div id="reel"></div>
+     <button class="circle" id="nextPose" aria-label="Expresión siguiente"><i data-icon="chev"></i></button>
+    </div>
+    <div class="poseLine center" aria-live="polite"><b id="faceTitle"></b><p id="faceLine"></p></div>
+    <div id="poseTrack"></div>
+   </div>
+ </section>
+ <section class="pad paper grades" id="examen">
+  <div class="wrap split">
+   <div class="title reveal"><div class="kicker"><i data-icon="calculator"></i>Modo examen</div>
+    <h2>¿Cuántas necesito acertar?</h2>
+    <p>Elige el tamaño del test, la nota que buscas y cuántas preguntas vas a contestar. En este ejemplo, cada tres fallos restan un acierto.</p>
+    <p class="fine">En la app puedes combinar partes, cambiar la penalización y fijar una nota mínima para cada bloque. Durante los últimos siete días, el modo examen reúne lo que te queda por repasar.</p>
+   </div>
+   <div class="calc reveal">
+    <div class="calcHead"><b>Calculadora de notas</b><span>Test de ejemplo</span></div>
+    <div class="sizes" role="group" aria-label="Tamaño del test"><button data-size="50" aria-pressed="true">50 preguntas</button><button data-size="16" aria-pressed="false">16 preguntas</button><button data-size="200" aria-pressed="false">200 tipo MIR</button></div>
+    <label for="target">Nota objetivo <output id="tg"></output></label><input id="target" type="range" min="1" max="10" step=".1" value="7">
+    <label for="answered">Preguntas contestadas <output id="ans"></output></label><input type="range" id="answered" min="1" max="50" value="50">
+    <div class="grade" aria-live="polite"><div id="result"></div><img src="media/m19.webp" alt="" loading="lazy"></div>
+   </div>
+  </div>
+ </section>
+ <section class="night pad progressStage" id="niveles">
+  <div class="wrap">
+   <div class="title center reveal"><div class="kicker"><i data-icon="goal"></i>Progreso en Medipro</div><h2>Tu estudio <span class="gradient">abre puertas.</span></h2>
+   <p>Cada minuto de estudio suma un punto de experiencia. Mueve el control para probar cómo se desbloquean las cartas y el hospital.</p></div>
+   <div class="levelDemo reveal">
+    <div class="xphead"><div><small>Progreso de ejemplo</small><h3 id="levelLabel"></h3></div><img id="levelOwl" alt="" loading="lazy" src="media/m07.webp"><output id="xpLabel" for="xp"></output></div>
+    <input id="xp" type="range" min="0" max="2700" value="650" step="10" aria-label="Puntos de experiencia de ejemplo">
+    <div class="xpScale"><span>0 XP</span><span>700 XP</span><span>2700 XP</span></div>
+    <p id="xpTip" aria-live="polite"></p>
+    <div class="targets"><button data-xp="700"><i data-icon="cards"></i><span>Nivel 5 <b>Álbum</b></span><i data-icon="lock"></i></button>
+    <button data-xp="2700"><i data-icon="hospital"></i><span>Nivel 10 <b>Hospital</b></span><i data-icon="lock"></i></button></div>
+   </div>
+  </div>
+ </section>
+ <section class="pad album night" id="album">
+  <div class="wrap split">
+   <div class="title reveal">
+    <div class="kicker"><i data-icon="cards"></i>Nivel 5 · Álbum de guardia</div>
+    <h2>Un bloque más.<br><span class="gradient">Un sobre nuevo.</span></h2>
+    <p>Medi te regala el primer sobre al llegar al nivel 5. Después, cada bloque terminado suma un sobre. Las cartas legendarias celebran los grandes hitos de la medicina.</p>
+    <button id="openPack" class="btn mainbtn"><i data-icon="spark"></i><span>Abrir sobre de prueba</span></button>   </div>
+   <div id="pack" class="reveal">
+    <div class="deck" aria-hidden="true"><div class="foil"><img loading="lazy" src="media/m07.webp" alt=""><b>Medipro</b><span>Primera guardia</span></div></div>
+    <div id="cards" hidden></div>
+    <p id="cardHint" class="hint" aria-live="polite">Sobre de demostración</p>
+   </div>
+  </div>
+ </section>
+ <section class="night pad hospital" id="hospital">
+  <div class="wrap">
+
+ <div class="title center reveal"><div class="kicker"><i data-icon="hospital"></i>Nivel 10 · Hospital virtual</div>
+ <h2>Hoy estás <span class="gradient">de guardia.</span></h2>
+ <p>Recorre las plantas del hospital. Después, recibe a tu primera paciente o atiende un aviso contrarreloj.</p></div>
+ <div class="tour reveal">
+ <div class="screen"><button id="expandMap" aria-label="Ampliar captura del hospital"><img src="media/visita.webp" id="ward" width="3840" height="2160" alt="Vista de la entrada de pacientes, triaje y admisión" loading="lazy"><span><i data-icon="search"></i>Ampliar</span></button><div class="screenbar"><button class="circle" id="prev" aria-label="Escena anterior"><i data-icon="left"></i></button><button class="circle" id="next" aria-label="Escena siguiente"><i data-icon="chev"></i></button></div></div>
+ <div class="wardNav" role="group" aria-label="Escenas del hospital"></div>
+ <p class="wardText" id="wardText" aria-live="polite"></p>
+ </div>
+ <div id="turno" class="shifts reveal">
+ <article><span class="minor">Mi guardia</span><h3>De triaje a la reevaluación</h3><div class="caseStory"><img loading="lazy" decoding="async" src="media/persona.webp" alt=""><p>«Caí apoyando la palma y tengo la muñeca deformada.»<small>Noa · 68 años</small></p></div><p>Explora a Noa, pide una prueba y sigue la evolución de sus constantes y del dolor.</p><div class="options"><button class="btn mainbtn" data-shift="caso">Recibir paciente</button><button data-shift="revisar" class="under">Ver seguimiento</button></div></article>
+ <article class="codeBox"><span class="minor">Código de emergencia</span><h3>20 segundos para decidir</h3>
+ <div class="countdown"><b>20<small> s</small></b><span>Monitor de constantes<br>Una decisión a contrarreloj</span></div>
+ <p>Lee el aviso, revisa el monitor y elige una respuesta antes de que se agote el tiempo.</p>
+ <div class="options"><button class="btn codeStart" data-shift="codigo"><i data-icon="play"></i>Iniciar aviso de 20 s</button></div></article>
+ </div>
+ <p class="demohint">Casos ficticios del simulador de Medipro. Solo para practicar.</p>
+ <button class="btn outline" id="tourFilm" data-film data-start="25"><i data-icon="play"></i>Ver el hospital en movimiento</button>
+ </div>
+</section>
+ <section class="pad paper library" id="herramientas">
+  <div class="wrap">
+   <div class="title center reveal"><div class="kicker"><i data-icon="grid"></i>Explora Medipro</div><h2>De primero al MIR</h2><p>Encuentra cada herramienta y descubre qué puedes hacer con ella.</p></div>
+   <div class="catalog reveal"><button data-find class="findAll"><i data-icon="search"></i>Buscar una función</button><div id="groups" role="group" aria-label="Categorías de funciones"></div><div class="catalogList" id="catalogList"></div></div>
+  </div>
+ </section>
+ <section class="faq pad paper" id="preguntas">
+  <div class="wrap split">
+   <div class="title reveal"><div class="kicker"><i data-icon="question"></i>Ayuda</div><h2>Preguntas<br>frecuentes</h2><img class="faqBird" loading="lazy" src="media/m13.webp" alt="Medi pensando"></div>
+   <div class="accordion reveal">
+    <details><summary>¿En qué dispositivos puedo usar Medipro?</summary><p>La versión 3.4.0 está disponible como instalador para Windows y como APK para Android. Por ahora esta página no ofrece una versión para iOS, iPadOS ni macOS.</p></details>
+    <details><summary>¿Necesito conexión para estudiar?</summary><p>Puedes organizar tareas, usar el temporizador y revisar los datos que hayas guardado en el dispositivo sin conexión. Para traer contenido nuevo de Notion o descargar archivos necesitas internet.</p></details>
+    <details><summary>¿Cómo sincronizo el ordenador y el móvil?</summary><p>Conecta ambos a la misma red wifi. En Ajustes, abre la sincronización en Windows y utiliza el lector de QR de Medipro en Android para vincularlos. También puedes exportar una copia de seguridad e importarla en otro dispositivo.</p></details>
+    <details><summary>¿Puedo traer mis apuntes y mi horario?</summary><p>Sí. Desde Ajustes puedes conectar Notion y elegir las páginas que quieres consultar. Para el horario, importa un archivo .ics de tu calendario o añade las clases y prácticas a mano.</p></details>
+    <details><summary>¿Cómo consigo entrar al hospital?</summary><p>El hospital se abre al alcanzar el nivel 10, con 2700 XP. Si ya habías entrado con un código en una versión anterior, conservas el acceso al actualizar en el mismo dispositivo.</p></details>
+    <details><summary>¿Qué pasa con mis cartas al actualizar?</summary><p>Si ya tenías cartas, conservas el acceso al álbum. Para quien empieza, se desbloquea en el nivel 5, con 700 XP. La segunda y tercera copias de una carta le dan estrellas. Desde la cuarta se convierten en fragmentos.</p></details>
+    <details><summary>¿Se guarda lo que pruebo en esta web?</summary><p>Los ejemplos se reinician al recargar la página. Las tareas, las notas y las cartas de demostración son independientes de tu perfil en la aplicación.</p></details>
+    <details><summary>¿Cómo instalo Medipro?</summary><p><b>Windows:</b> abre el instalador .exe. Como no lleva firma digital de pago, Windows puede mostrar «Windows protegió su PC»: pulsa «Más información» y después «Ejecutar de todas formas».</p><p><b>Android:</b> abre el archivo .apk descargado. Si el móvil lo pide, permite que tu navegador o gestor de archivos instale aplicaciones de origen desconocido y vuelve a abrirlo.</p><p>Si ya tenías Medipro, se actualiza encima y conservas tus datos.</p></details>
+   </div>
+  </div>
+ </section>
+ <section class="night pad download" id="descargar">
+  <div class="wrap center">
+   <div class="title reveal"><img class="dlBird" loading="lazy" src="media/medi.webp" alt="Medi saludando"><h2>Descarga <span class="gradient">Medipro</span></h2><p>Elige tu dispositivo para descargar la versión 3.4.0.</p></div>
+   <div class="downloads reveal">
+    <button data-download="win" class="dlBtn"><i data-icon="windows"></i><span>Windows<small>Instalador EXE · 103,4 MB</small></span><i data-icon="download"></i></button>
+    <button data-download="android" class="dlBtn"><i data-icon="android"></i><span>Android<small>Archivo APK · 10,4 MB</small></span><i data-icon="download"></i></button>
+   </div>
+   <div id="transfer" hidden><div class="progressHead"><span id="status" role="status"></span><button id="stopDl" hidden>Cancelar</button></div><progress value="0" max="100" aria-label="Progreso de la descarga"></progress><a id="saveAgain" hidden>Guardar el archivo de nuevo</a></div>
+   <button class="integrity" data-info><i data-icon="shield"></i>Información de la versión y los archivos</button>
+  </div>
+ </section>
+</main>
+<footer class="night"><div class="wrap"><a class="brand" href="#inicio"><img src="media/brand.webp" alt="" width="38" height="38">Medipro</a><div class="footerLinks"><a href="#niveles">Niveles</a><a href="#funciones">Funciones</a><a href="#medi">Medi</a><a href="#hospital">Hospital</a><a href="#album">Álbum</a><a href="#preguntas">Preguntas frecuentes</a><button data-film>Ver tráiler</button></div><a href="#inicio" class="circle" aria-label="Volver arriba"><i data-icon="up"></i></a></div><p class="wrap">© 2026 Jaime Andrés González González <span>Herramienta educativa para estudiantes de Medicina.</span></p></footer>
+<dialog id="film" aria-label="Tráiler de Medipro">
+ <div class="modalBar"><b>Medipro 3.4.0 · De los apuntes a la guardia</b><button aria-label="Cerrar tráiler" class="circle close"><i data-icon="x"></i></button></div>
+ <video src="media/guardia-4k.mp4" controls preload="none" playsinline aria-label="Tráiler de Medipro en español"></video>
+</dialog>
+<dialog class="info" id="info" aria-labelledby="infoTitle"><div class="modalBar"><b id="infoTitle">Medipro 3.4.0</b><button aria-label="Cerrar" class="circle close"><i data-icon="x"></i></button></div>
+ <div class="infoIn"><p>Medi estrena nuevas expresiones en 3D. Ahora puedes desbloquear el álbum en el nivel 5 y dirigir el hospital en el nivel 10. Las cartas legendarias muestran hitos de la medicina.</p><a class="newsLink close" href="#niveles">Probar los desbloqueos</a><h3>Archivos de instalación</h3><p>La web compara la huella SHA-256 de cada descarga con la del archivo original antes de guardarlo.</p>
+ <div id="hashes"></div><a href="#descargar" class="btn mainbtn close"><i data-icon="download"></i>Ir a descargas</a></div>
+</dialog>
+<dialog id="finder" aria-label="Buscar en Medipro"><div class="modalBar"><b>Buscar en Medipro</b><button aria-label="Cerrar buscador" class="circle close"><i data-icon="x"></i></button></div>
+  <div class="searchBox"><input id="findInput" type="search" placeholder="Busca una función, por ejemplo, prácticas" aria-label="Buscar una función"><div id="found"></div></div>
+ </dialog>
+
+<dialog id="guardia" aria-labelledby="hospitalTitle"><div class="modalBar"><b id="hospitalTitle">Mi guardia</b><button class="circle close" aria-label="Cerrar simulación"><i data-icon="x"></i></button></div>
+<iframe id="sim" title="Simulador de guardia"></iframe></dialog>
+<dialog id="bigMap" aria-label="Captura ampliada"><div class="modalBar"><b id="mapName"></b><button id="zoomMap">Acercar</button><button aria-label="Cerrar captura" class="circle close"><i data-icon="x"></i></button></div><div class="mapScroll"><img alt="" id="bigImg"></div></dialog>
+</body></html>
