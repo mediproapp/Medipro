@@ -1,4 +1,6 @@
 // Arranque, bucle principal, controles e interfaz.
+import { Monuments } from './monuments.js';
+import { Ortho } from './ortho.js';
 import * as T from '../vendor/three.module.js';
 import { U } from './core.js';
 import { bake } from './textures.js';
@@ -67,13 +69,13 @@ async function boot() {
   const ctx = $('gl').getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' }); if (!ctx) throw new Error('este navegador no tiene WebGL 2'); if (!window.Worker) throw new Error('este navegador no admite Web Workers');
   r = new T.WebGLRenderer({ canvas: $('gl'), context: ctx, antialias: false }); r.toneMapping = T.NoToneMapping; r.outputColorSpace = T.LinearSRGBColorSpace; r.info.autoReset = false; scene = new T.Scene(); cam = new T.PerspectiveCamera(56, innerWidth / innerHeight, .12, 30000); cam.layers.set(0);
   r.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); fail(new Error('la tarjeta gráfica se reinició; recarga la página y baja la calidad')); });
-  city = new City(scene); city.R = q.R; await city.load(v => prog(v * .6, `Descargando calles, edificios y relieve… ${Math.round(v * 100)} %`));
+  city = new City(scene); city.R = q.R; const op = q.R < 2 ? 512 : 1024; city.ortho = new Ortho({ baja: 9, media: 12, alta: 20, ultra: 30 }[S.q] || 12, op); await city.ortho.init(); await city.load(v => prog(v * .6, `Descargando calles, edificios y relieve… ${Math.round(v * 100)} %`));
   prog(.62, 'Fabricando asfalto, estuco, cantería y adoquín…'); await tick();[U.uTA.value, U.uTB.value] = bake(r, q.tex); gfx();
   prog(.7, 'Calculando el cielo…'); await tick(); sky = new Sky(r, scene); setSky();
   prog(.74, 'Levantando 39.526 edificios…'); await tick(); const P0 = PLACES[S.place], px = +(Q.get('x') || P0[1]), pz = +(Q.get('z') || P0[2]); city.phys = phys;
   nav = new Nav(city); props = new Props(scene, city, q); tf = new Traffic(scene, city, { cars: target(), parked: 200 }); city.onTile = (a, b) => { tf.park(a, b); refillT = Math.max(refillT, .01); }; city.onDrop = (a, b) => tf.unpark(a, b);
   city.start(px, pz); city.w.onerror = e => fail(new Error('falló la generación de la ciudad: ' + (e.message || 'Web Worker bloqueado')));
-  prog(.8, 'Plantando palmeras y colgando rótulos…'); await tick(); extra = landmarks(scene, city); fx = new Particles(scene); snd = new Sound(); pl = new Player(scene, phys, fx, snd); pl.set(S.car, S.col); rig = new Rig(cam, city);
+  prog(.8, 'Plantando palmeras y colgando rótulos…'); await tick(); extra = landmarks(scene, city); city.mon = new Monuments(scene, city); extra.push(...city.mon.poles); fx = new Particles(scene); snd = new Sound(); pl = new Player(scene, phys, fx, snd); pl.set(S.car, S.col); rig = new Rig(cam, city);
   tf.sound = (k, x, z, j) => { const d = Math.hypot(x - pl.v.p[0], z - pl.v.p[2]), g = 1 / (1 + d * .08); if (k === 'claxon') snd.horn(.14 * g, .35); else if (k === 'choque') snd.hit(Math.min(1, j / 9000) * g); };
   const sp = spot(px, pz, Q.get('yaw') ? +Q.get('yaw') : undefined); let k = 0; while (!city.ready(sp[0], sp[1]) || (city.nChunks || 0) < 12 && !city.allChunks) { city.update(sp[0], sp[1]); prog(.8 + Math.min(.17, k++ * .0006)); await new Promise(r => setTimeout(r, 25)); }
   { const w = WEATHER[S.wx]; wet = { v: w.wet, pud: w.pud, rain: w.rain }; }

@@ -68,7 +68,7 @@ export class City {
   sea(x, z) { const i = Math.round((x - this.x0) / this.cell), j = Math.round((z - this.z0) / this.cell); return this.seaMask[j * this.nx + i] === 1; }
   buildSeaMask() { // cada tesela: puntos no cubiertos por ningún polígono de tierra
     const M = this.seaMask = new Uint8Array(this.nx * this.nz).fill(1), C = this.cell;
-    for (const key in this.G) { const [tx, tz] = key.split(',').map(Number), ox = tx * this.TILE, oz = tz * this.TILE; for (const m in this.G[key]) { if (m === 'c') continue; for (const rr of this.G[key][m]) { const rs = rr.map(r => { const o = []; let x = 0, z = 0; for (let i = 0; i < r.length; i += 2) { x += r[i]; z += r[i + 1]; o.push([ox + x / 10, oz + z / 10]); } return o; });
+    for (const key in this.G) { const [tx, tz] = key.split(',').map(Number), ox = tx * this.TILE, oz = tz * this.TILE; for (const m in this.G[key]) { if (m === 'c' || m === 'y' || m === 'v') continue; for (const rr of this.G[key][m]) { const rs = rr.map(r => { const o = []; let x = 0, z = 0; for (let i = 0; i < r.length; i += 2) { x += r[i]; z += r[i + 1]; o.push([ox + x / 10, oz + z / 10]); } return o; });
       let z0 = 1e9, z1 = -1e9; for (const p of rs[0]) { z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); }
       for (let j = Math.ceil((z0 - .05 - this.z0) / C); j * C + this.z0 <= z1 + .05; j++) { const z = Math.min(z1 - .01, Math.max(z0 + .01, j * C + this.z0)), xs = []; for (const r of rs) for (let i = 0, n = r.length - 1; i < r.length; n = i++) { const A = r[n], B = r[i]; if ((A[1] > z) !== (B[1] > z)) xs.push(A[0] + (z - A[1]) / (B[1] - A[1]) * (B[0] - A[0])); } xs.sort((a, b) => a - b); for (let i = 0; i + 1 < xs.length; i += 2) for (let q = Math.ceil((xs[i] - .3 - this.x0) / C); q * C + this.x0 <= xs[i + 1] + .3; q++) if (q >= 0 && q < this.nx && j >= 0 && j < this.nz) M[j * this.nx + q] = 0; } } } }
   }
@@ -90,11 +90,13 @@ export class City {
     this.decks = D.map(i => { const e = this.roads.edges[i], xs = e.p.map(p => p[0]), zs = e.p.map(p => p[1]); return { e, h0: this.ground(...e.p[0]), h1: this.ground(...e.p[e.p.length - 1]), x0: Math.min(...xs) - 9, x1: Math.max(...xs) + 9, z0: Math.min(...zs) - 9, z1: Math.max(...zs) + 9 }; });
   }
   update(x, z) {
+    if (this.ortho) this.ortho.update(x, z);
+    if (this.mon) this.mon.update(x, z);
     this.seaM.position.set(Math.round(x / 100) * 100, 0, Math.round(z / 100) * 100);
     const tx = Math.floor(x / this.TILE), tz = Math.floor(z / this.TILE), R = this.R, want = [];
     for (let a = -R; a <= R; a++) for (let b = -R; b <= R; b++) want.push([tx + a, tz + b, Math.hypot((tx + a + .5) * this.TILE - x, (tz + b + .5) * this.TILE - z)]);
     want.sort((a, b) => a[2] - b[2]); for (const [a, b] of want) { const k = a + ',' + b; if (!this.tiles.has(k) && !this.pend.has(k) && this.pend.size < 2) { this.pend.set(k, 1); this.w.postMessage({ t: 'tile', tx: a, tz: b }); } }
     for (const [k, t] of this.tiles) if (Math.max(Math.abs(t.tx - tx), Math.abs(t.tz - tz)) > R + 1) { this.scene.remove(t.g); t.g.traverse(o => o.geometry && o.geometry.dispose()); this.tiles.delete(k); this.onDrop && this.onDrop(t.tx, t.tz); }
   }
-  ready(x, z) { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (!this.tiles.has((Math.floor(x / this.TILE) + a) + ',' + (Math.floor(z / this.TILE) + b))) return false; return true; }
+  ready(x, z) { if (this.ortho && !this.ortho.ready(x, z)) return false; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (!this.tiles.has((Math.floor(x / this.TILE) + a) + ',' + (Math.floor(z / this.TILE) + b))) return false; return true; }
 }

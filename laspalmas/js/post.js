@@ -52,7 +52,7 @@ export class Post {
       float ig(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
       void main(){ vec4 s0=texture(tS,v); vec3 c=s0.rgb; float z0=texture(tD,v).r; if(mb>.001&&s0.a>.5){ vec4 w=iV*vec4(vpos(v),1.);vec4 q=pVP*w;vec2 vel=clamp((v-(q.xy/q.w*.5+.5))*mb,vec2(-.045),vec2(.045)); if(length(vel)>.0012){float j=ig(gl_FragCoord.xy)-.5,n=1.;for(int i=0;i<8;i++){vec2 u=v+vel*((float(i)+j)/7.-.5);vec4 t=texture(tS,u);float k=step(.5,t.a);c+=t.rgb*k;n+=k;}c/=n;} }
        vec4 f=texture(tF,v); float lum=dot(c,vec3(.3,.6,.1)); c*=mix(f.a,1.,smoothstep(1.5,6.,lum)*.7); c+=f.rgb; c=mix(c,texture(tB,v).rgb,bl); c*=ex*tint;
-       c=aces(c*1.35); float l=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(l),c,sat_); vec2 q=v-.5; c*=1.-dot(q,q)*.42; c=mix(12.92*c,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,c)); c+=(ig(gl_FragCoord.xy+fract(time)*61.)-.5)*.014; o=vec4(c,1.); }`,
+       c=aces(c*1.35); float l=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(l),c,sat_); vec2 q=v-.5; c*=1.-dot(q,q)*.42; c=mix(12.92*c,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,c)); c=mix(c,c*c*(3.-2.*c),.28); c+=(ig(gl_FragCoord.xy+fract(time)*61.)-.5)*.014; o=vec4(c,1.); }`,
       { ...cu, tS: { value: this.scene.texture }, tF: { value: this.fb.texture }, tB: { value: this.B[0].texture }, pVP: { value: new T.Matrix4() }, ex: { value: 1 }, mb: { value: 0 }, time: U.uTime, bl: { value: .07 }, sat_: { value: 1.08 }, rain: U.uRain, tint: { value: new T.Vector3(1.05, 1, .93) } });
     this.VP = new T.Matrix4();
   }

@@ -84,11 +84,32 @@ function tile(tx, tz) {
       for (let i = 0; i < l.length - 1; i++) { const pt = splitSeg(l[i], l[i + 1]); for (let q = 0; q < pt.length - 1; q++) { const P = pt[q], Q = pt[q + 1], L = Math.hypot(Q[0] - P[0], Q[1] - P[1]) + 1e-6, n = [(Q[1] - P[1]) / L, 0, -(Q[0] - P[0]) / L], y0 = height(...P) + .15, y1 = height(...Q) + .15, f = (p, y) => gr.v(p[0] - ox, y, p[1] - oz, n, [y0 > 2 ? 1 : 5, 5, 0, 0]); f(P, y0); f(Q, y1); f(Q, -5); f(P, y0); f(Q, -5); f(P, -5); } }
     }
   }
+  if (g) for (const c of g.y || []) { // carril bici rojo con sus dos líneas blancas
+    const l = decode(c, ox, oz), at_ = (p) => mask[Math.min(479, Math.max(0, Math.floor((p[1] - oz) * 2))) * 480 + Math.min(479, Math.max(0, Math.floor((p[0] - ox) * 2)))] === 1 ? .008 : .158;
+    for (let i = 0; i < l.length - 1; i++) { const a = l[i], b = l[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < .05) continue; const nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L, n = Math.max(1, Math.round(L / 3)); for (let q = 0; q < n; q++) { const P = [a[0] + (b[0] - a[0]) * q / n, a[1] + (b[1] - a[1]) * q / n], Q = [a[0] + (b[0] - a[0]) * (q + 1) / n, a[1] + (b[1] - a[1]) * (q + 1) / n], up = at_([(P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2]); for (const [o0, o1, col, dy] of [[-1.05, 1.05, 2, 0], [-1.05, -.95, 0, .004], [.95, 1.05, 0, .004]]) { const c4 = [[P[0] + nx * o0, P[1] + nz * o0], [Q[0] + nx * o0, Q[1] + nz * o0], [Q[0] + nx * o1, Q[1] + nz * o1], [P[0] + nx * o1, P[1] + nz * o1]], s = (c4[1][0] - c4[0][0]) * (c4[2][1] - c4[0][1]) - (c4[1][1] - c4[0][1]) * (c4[2][0] - c4[0][0]); drape(s < 0 ? c4 : c4.reverse(), t => { for (let j = 1; j < t.length - 1; j++) for (const p of [t[0], t[j], t[j + 1]]) mk.v(p[0] - ox, height(p[0], p[1]) + up + dy, p[1] - oz, [0, 1, 0], [col, 0, 0, 0]); }); } } } }
   marks(tx, tz, ox, oz, mk);
   const segs = []; for (let x = tx - 1; x <= tx + 1; x++) for (let z = tz - 1; z <= tz + 1; z++) for (const b of B[k(x, z)] || []) { const r = decode(b[3], x * TILE, z * TILE); for (let i = 0; i < r.length; i++) { const p = r[i], q = r[(i + 1) % r.length]; if (Math.min(p[0], q[0]) < ox + TILE && Math.max(p[0], q[0]) >= ox && Math.min(p[1], q[1]) < oz + TILE && Math.max(p[1], q[1]) >= oz && b[2][i] !== '2') segs.push(p[0], p[1], q[0], q[1]); } }
-  const det = new Buf(); for (const b of B[k(tx, tz)] || []) details(b, ox, oz, det);
+  const det = new Buf(); parapets(tx, tz, ox, oz, det, mask, segs); if (g) barriers(g.v || [], ox, oz, det, segs); for (const b of B[k(tx, tz)] || []) details(b, ox, oz, det);
   const S = new Float32Array(segs); tr.push(S.buffer, mask.buffer);
   postMessage({ t: 'tile', tx, tz, ground: gr.out(tr), marks: mk.out(tr), det: det.out(tr), segs: S, mask }, tr);
+}
+// ---------- muros, vallas y setos reales (OSM) ----------
+const WC = [[236, 230, 214], [226, 214, 188], [214, 196, 160], [240, 238, 232], [206, 198, 184], [222, 190, 150]];
+function barriers(V, ox, oz, o, segs) {
+  for (const [ty, h10, c] of V) { const l = decode(c, ox, oz), H = h10 / 10, w = ty === 2 ? .35 : ty === 0 || ty === 3 ? .13 : .02, j = uh(c[0] + ox, c[1] + oz, 7), W = ty === 2 ? [38, 62, 24, 255] : ty === 3 ? [118, 110, 100, 255] : ty === 0 ? [...WC[j % 6], 255] : [52, 58, 56, 255], id = ty === 3 ? 7 : ty === 2 ? 8 : ty === 1 ? 1 : ty === 4 ? 9 : 0;
+    for (let i = 0; i < l.length - 1; i++) { const pt = splitSeg(l[i], l[i + 1]); segs.push(...l[i], ...l[i + 1]); let u0 = 0; for (let q = 0; q < pt.length - 1; q++) { const p = pt[q], r = pt[q + 1], L = Math.hypot(r[0] - p[0], r[1] - p[1]); if (L < .02) continue; const n = [-(r[1] - p[1]) / L, (r[0] - p[0]) / L], y0 = height(...p) + .1, y1 = height(...r) + .1, P = (a, y, z) => [a[0] + n[0] * z - ox, y, a[1] + n[1] * z - oz], Q = (a, b, c, d, nn, v0 = 0, v1 = H) => { const v = [a, b, c, d], uv = [[u0, v0], [u0 + L, v0], [u0 + L, v1], [u0, v1]]; for (const k of [0, 1, 2, 0, 2, 3]) o.v(...v[k], nn, [id, 0, 0, 0], ...uv[k], W); };
+      if (w < .05) { const b = ty === 1 ? .3 : 0; Q(P(p, y0 + b, 0), P(r, y1 + b, 0), P(r, y1 + H, 0), P(p, y0 + H, 0), [n[0], 0, n[1]], 0, 1); if (b) { const wd = [214, 206, 190, 255], z = .11, B2 = (a, b, c, d, nn) => { const v = [a, b, c, d]; for (const k of [0, 1, 2, 0, 2, 3]) o.v(...v[k], nn, [0, 0, 0, 0], 0, 0, wd); }; for (const s of [1, -1]) B2(P(p, y0 - .3, z * s), P(r, y1 - .3, z * s), P(r, y1 + .32, z * s), P(p, y0 + .32, z * s), [n[0] * s, 0, n[1] * s]); B2(P(p, y0 + .32, -z), P(r, y1 + .32, -z), P(r, y1 + .32, z), P(p, y0 + .32, z), [0, 1, 0]); } }
+      else { for (const s of [1, -1]) Q(P(p, y0 - .3, w * s), P(r, y1 - .3, w * s), P(r, y1 + H, w * s), P(p, y0 + H, w * s), [n[0] * s, 0, n[1] * s]); Q(P(p, y0 + H, -w), P(r, y1 + H, -w), P(r, y1 + H, w), P(p, y0 + H, w), [0, 1, 0]); for (const [a, y, s] of [[p, y0, -1], [r, y1, 1]]) Q(P(a, y - .3, -w), P(a, y - .3, w), P(a, y + H, w), P(a, y + H, -w), [(r[0] - p[0]) / L * s, 0, (r[1] - p[1]) / L * s]); }
+      u0 += L; } } }
+}
+// ---------- petos blancos de la Avenida Marítima y las autovías ----------
+function parapets(tx, tz, ox, oz, o, mask, segs) {
+  const L = [...(eIdx.get(k(tx, tz)) || [])].map(i => R.edges[i]), slow = L.filter(e => e.cl > 1 && !(e.fl & 3)), W = [240, 238, 230, 255], kind = (x, z) => { const i = Math.floor((x - ox) * 2), j = Math.floor((z - oz) * 2); return i < 0 || j < 0 || i > 479 || j > 479 ? -1 : mask[j * 480 + i]; };
+  const wall = []; for (let i = 0; i < segs.length; i += 4) wall.push([(segs[i] + segs[i + 2]) / 2, (segs[i + 1] + segs[i + 3]) / 2]);
+  const dE = (e, x, z) => { let m = 1e9; for (let i = 0; i < e.p.length - 1; i++) { const a = e.p[i], b = e.p[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1))); m = Math.min(m, Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t)); } return m; };
+  for (const e of L) { if (e.cl > 1 || e.fl & 3 || !e.ow) continue; for (const s of [-1, 1]) for (let t = 0; t < e.L - .5; t += 4) { const a = at(e, t), b = at(e, Math.min(e.L, t + 4)), f = s * (e.w / 2 + .42), p = off2(a, f), q = off2(b, f), mx = (p[0] + q[0]) / 2, mz = (p[1] + q[1]) / 2; if (Math.floor(mx / TILE) !== tx || Math.floor(mz / TILE) !== tz) continue; if (kind(...p) === 1 || kind(...q) === 1 || kind(mx, mz) === 1 || slow.some(x => dE(x, mx, mz) < x.w / 2 + (s > 0 ? 13 : 5)) || s > 0 && wall.some(w => Math.hypot(w[0] - mx, w[1] - mz) < 17)) continue;
+    const l = Math.hypot(q[0] - p[0], q[1] - p[1]); if (l < .3) continue; const u = [(q[0] - p[0]) / l, (q[1] - p[1]) / l], n = [-u[1], u[0]], P = (x, h, z) => { const X = p[0] + u[0] * x + n[0] * z, Z = p[1] + u[1] * x + n[1] * z; return [X - ox, height(X, Z) + h, Z - oz]; }, H = .62, w = .16; const Q = (a, b, c, d, nn) => { const uv = [[0, 0], [l, 0], [l, 1], [0, 1]], v = [a, b, c, d]; for (const i of [0, 1, 2, 0, 2, 3]) o.v(...v[i], nn, [0, 0, 0, 0], ...uv[i], W); };
+    Q(P(0, -.1, w), P(l, -.1, w), P(l, H, w), P(0, H, w), [n[0], 0, n[1]]); Q(P(0, -.1, -w), P(l, -.1, -w), P(l, H, -w), P(0, H, -w), [-n[0], 0, -n[1]]); Q(P(0, H, -w), P(l, H, -w), P(l, H, w), P(0, H, w), [0, 1, 0]); segs.push(...p, ...q); } }
 }
 // ---------- marcas viales ----------
 function marks(tx, tz, ox, oz, mk) {
@@ -121,8 +142,8 @@ function at(e, s) { const [i, t] = loc(e, s), a = e.p[i], b = e.p[i + 1], l = e.
 
 // ---------- edificios ----------
 const PAL = {
-  h: [[238, 232, 218], [240, 236, 226], [226, 190, 120], [214, 168, 96], [196, 108, 78], [168, 82, 62], [232, 214, 176], [176, 190, 186], [222, 176, 150], [240, 228, 196]],
-  c: [[242, 240, 234], [238, 230, 208], [236, 206, 130], [224, 168, 92], [206, 112, 84], [150, 186, 206], [112, 154, 184], [168, 204, 176], [214, 148, 140], [232, 190, 176], [186, 92, 76], [244, 238, 222], [230, 224, 214], [214, 200, 224], [196, 212, 150], [240, 240, 238]],
+  h: [[238, 232, 218], [240, 236, 226], [236, 222, 190], [226, 200, 150], [214, 178, 122], [206, 150, 122], [178, 104, 84], [232, 214, 176], [200, 206, 200], [226, 196, 176], [240, 228, 196], [244, 240, 230], [206, 186, 150], [190, 204, 206]],
+  c: [[244, 242, 236], [240, 236, 222], [236, 228, 208], [230, 214, 178], [226, 198, 150], [212, 168, 122], [204, 214, 216], [176, 194, 202], [206, 216, 196], [226, 204, 190], [198, 132, 108], [246, 242, 230], [230, 224, 214], [216, 206, 194], [242, 240, 236], [220, 212, 198], [238, 220, 170], [212, 188, 168]],
   a: [[236, 232, 222], [226, 216, 196], [214, 200, 176], [198, 192, 184], [240, 238, 232], [222, 198, 164], [196, 164, 134], [208, 214, 214], [186, 178, 168], [232, 222, 206], [178, 128, 100], [224, 214, 190]],
   m: [[226, 228, 228], [206, 208, 208], [236, 236, 232], [186, 192, 196], [214, 204, 190]], i: [[206, 206, 202], [184, 190, 194], [214, 206, 190], [150, 168, 184], [196, 186, 172]], s: [[214, 206, 188], [198, 186, 162]], t: [[212, 206, 190], [226, 214, 188], [206, 176, 146], [222, 222, 216]]
 };
@@ -131,14 +152,14 @@ const seedOf = b => uh(b[0], b[3][0] + 9999, b[3][1] + 9999);
 export const BAY = [2.7, 2.5, 3.2, 3.0, 3.0, 6, 1.8, 3.0, 4.5, 3.3, 1.5], GHT = [4.2, 4.4, 3.9, 4.6, 3.4, 5, 4.4, 3.4, 8, 3.4, 4.6];
 const floorsOf = (h, st) => { const g = Math.min(GHT[st], h - .9); return 1 + Math.max(0, Math.round((h - .9 - g) / (st === 0 || st === 1 ? 4 : 3.15))); };
 function info(b, ox, oz) {
-  const r = decode(b[3], ox, oz), s = seedOf(b), h = b[0] / 10, st = b[1], fl = floorsOf(h, st), p = PAL[PS[st]], c = p[(s >>> 8) % p.length], j = ((s >>> 16) % 21 - 10) * .7; let base = 1e9, lo = 1e9;
+  const r = decode(b[3], ox, oz), s = seedOf(b), h = b[0] / 10, st = b[1], fl = floorsOf(h, st), p = PAL[PS[st]] || PAL.h, c = b[5] || p[(s >>> 8) % p.length], j = b[5] ? 0 : ((s >>> 16) % 21 - 10) * .7; let base = 1e9, lo = 1e9;
   for (let i = 0; i < r.length; i++) { const q = height(...r[i]); lo = Math.min(lo, q); if (b[2][i] === '1' || b[2][(i + r.length - 1) % r.length] === '1') base = Math.min(base, q); } if (base > 1e8) base = lo;
   return { r, h, st, fl, base: base + .12, lo, sd: s & 255, s2: (s >>> 20) & 255, c: [c[0] + j, c[1] + j, c[2] + j].map(v => Math.max(0, Math.min(255, v))) };
 }
 function buildChunk(cx, cz) {       // 2x2 teselas -> un único mesh
   const o = new Buf(), W = [], idx = [], ox = cx * TILE * 2, oz = cz * TILE * 2; let n = 0, top = 0;
   for (let x = cx * 2; x < cx * 2 + 2; x++) for (let z = cz * 2; z < cz * 2 + 2; z++) for (const b of B[k(x, z)] || []) {
-    const I = info(b, x * TILE, z * TILE), { r, h, st, fl, base } = I, y1 = base + h, y0 = Math.min(I.lo, base) - 1.2, C = [...I.c, I.s2]; top = Math.max(top, y1);
+    if (b[1] === 11) continue; const I = info(b, x * TILE, z * TILE), { r, h, st, fl, base } = I, y1 = base + h, y0 = Math.min(I.lo, base) - 1.2, C = [...I.c, I.s2]; top = Math.max(top, y1);
     for (let i = 0; i < r.length; i++) {
       const a = r[i], q = r[(i + 1) % r.length], L = Math.hypot(q[0] - a[0], q[1] - a[1]); if (L < .05) continue; const nn = [(q[1] - a[1]) / L, 0, -(q[0] - a[0]) / L], at = [st, I.sd, +b[2][i], fl];
       for (const [p, y, u] of [[a, y0, 0], [q, y0, L], [q, y1, L], [a, y1, 0]]) { o.v(p[0] - ox, y, p[1] - oz, nn, at, u, y - base, C); W.push(L, h); }
@@ -162,16 +183,20 @@ function box(o, M, x0, x1, y0, y1, z0, z1, id, c, faces = 63) {   // M: origen, 
   if (faces & 8) q(P(x0, y1, z0), P(x1, y1, z0), P(x1, y1, z1), P(x0, y1, z1), [0, 1, 0], w, d);
   if (faces & 16) q(P(x0, y0, z0), P(x1, y0, z0), P(x1, y0, z1), P(x0, y0, z1), [0, -1, 0], w, d);
 }
-export const PB = [.45, .6, .62, 1, .3, 0, 0, .42, 0, .35, 0];
+export const PB = [.24, .6, .62, 1, .3, 0, 0, .42, 0, .35, 0];
 const AW = [[196, 40, 36], [34, 92, 60], [28, 66, 128], [222, 214, 196], [214, 140, 30], [110, 30, 40]];
 function details(b, ox, oz, o) {
-  const I = info(b, ox, oz), { r, h, st, fl, base, sd, s2, c } = I, C = [...c, s2];
+  if (b[1] === 11) return; const I = info(b, ox, oz), { r, h, st, fl, base, sd, s2, c } = I, C = [...c, s2];
   const gh = Math.min(GHT[st], h - .9), fh = fl > 1 ? (h - .9 - gh) / (fl - 1) : 3;
   for (let i = 0; i < r.length; i++) {
     if (b[2][i] !== '1') continue; const a = r[i], q = r[(i + 1) % r.length], L = Math.hypot(q[0] - a[0], q[1] - a[1]); if (L < 2.4) continue;
     const u = [(q[0] - a[0]) / L, (q[1] - a[1]) / L], M = { o: [a[0] - ox, a[1] - oz], u, n: [u[1], -u[0]], y: base }, nb = Math.max(1, Math.floor(L / BAY[st] + .35)), bw = L / nb, mode = s2 & 3;
     // cornisa y remate
     if (st < 3 || st === 9) box(o, M, 0, L, h - .95, h - .75, 0, st === 1 ? .3 : .16, 0, st < 2 ? [150, 148, 142, 255] : C, 25);
+    if (st < 2) { // casco histórico: imposta entre plantas, guardapolvos y repisas de cantería
+      const K = st ? [176, 172, 164, 255] : [128, 124, 116, 255], hw = .55, hh = st ? 1.35 : 1.25; if (fl > 1) box(o, M, 0, L, gh - .1, gh + .12, 0, .12, 0, K, 25);
+      for (let x = 0; x < nb; x++) for (let f = 1; f < fl; f++) { const bl = rh(sd, x, 7) < PB[st], yc = gh + (f - 1) * fh + (bl ? 1.32 : 1.75), xc = (x + .5) * bw; box(o, M, xc - hw - .36, xc + hw + .36, yc + hh + .22, yc + hh + .38, 0, .26, 0, K, 31); if (!bl) box(o, M, xc - hw - .3, xc + hw + .3, yc - hh - .2, yc - hh - .05, 0, .2, 0, K, 31); }
+    }
     if (fl > 1 && PB[st]) for (let x = 0; x < nb; x++) {
       if (rh(sd, x, 7) >= PB[st]) continue; const x0 = x * bw + bw * .1, x1 = (x + 1) * bw - bw * .1;
       for (let f = 1; f < fl; f++) {

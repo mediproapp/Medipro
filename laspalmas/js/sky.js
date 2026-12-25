@@ -17,13 +17,13 @@ float H(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fra
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(H(i),H(i+vec2(1,0)),f.x),mix(H(i+vec2(0,1)),H(i+1.),f.x),f.y);}
 float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<6;i++){s+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}
 vec3 sky(vec3 d){float el=asin(clamp(d.y,0.,1.));return texture(lut,vec2(atan(d.z,d.x)/6.2831853+.5,sqrt(el/1.5707963))).rgb;}
-float cl(vec2 p){float b=fb(p*.7);return smoothstep(1.-cover,1.-cover+.32,b*.75+fb(p*2.3+b)*.38);}
-void main(){vec3 d=normalize(vd);vec3 c=sky(vec3(d.x,max(d.y,.0),d.z));
+float cl(vec2 p){float b=fb(p*.62);return smoothstep(1.-cover,1.-cover+.17,b*.74+fb(p*2.9+b)*.39);}
+void main(){vec3 d=normalize(vd);vec3 c=sky(vec3(d.x,max(d.y,.0),d.z)); if(env<.5){float l_=dot(c,vec3(.3,.5,.2)); c=mix(vec3(l_),c,1.12)*mix(1.,1.7,(1.-uNight)*(1.-cdark));}
  float mu=dot(d,sunD);if(env<.5){float ds=smoothstep(.99996,.99998,mu);c+=ds*uSunCol*(uNight<.5?24.:0.);}
  if(uNight>.02&&d.y>0.&&env<.5){vec2 s=vec2(atan(d.z,d.x)*140.,d.y*240.);vec2 i=floor(s);float r=H(i);vec2 f=fract(s)-.5-(vec2(H(i+3.),H(i+7.))-.5)*.6;c+=step(.985,r)*smoothstep(.16,.0,length(f))*uNight*(.25+H(i+9.))*.5*(1.-.5*sin(uTime*2.+r*900.)*.3);
   float m=dot(d,moonD);c+=smoothstep(.99990,.99993,m)*vec3(1.6,1.55,1.4)*uNight*(.7+.3*n(d.xz*300.));c+=pow(max(m,0.),900.)*vec3(.05,.055,.07)*uNight;}
  if(d.y>.012&&cover>.01){vec2 p=d.xz/(d.y+.09)*1.15+uTime*vec2(-.0022,.0032);float a=cl(p);if(a>.001){vec2 l=uSunDir.xz/(uSunDir.y+.35)*.13;float sh=cl(p+l)*.6+cl(p+l*2.2)*.4;
-  float lit=exp(-sh*1.9)*(1.-cdark*.75);vec3 cc=uSunCol*.085*(lit*(.75+1.8*pow(max(mu,0.),12.)*(1.-a*.7)))+uAmb*(.75-.35*cdark)*(1.1-sh*.35);
+  float lit=exp(-sh*1.05)*(1.-cdark*.75);vec3 cc=uSunCol*mix(.62,.1,cdark)*(lit*(.75+1.8*pow(max(mu,0.),12.)*(1.-a*.7)))+uAmb*(.75-.35*cdark)*(1.1-sh*.35);
   float f=smoothstep(.012,.16,d.y);c=mix(c,mix(c,cc,f),a*.96);}}
  if(d.y<.02){c=mix(uFogCol,c,smoothstep(-.02,.02,d.y));if(env>.5)c=mix(c,uFogCol*.35,smoothstep(0.,-.25,d.y));}
  o=vec4(min(c,vec3(60.)),1.);}`;

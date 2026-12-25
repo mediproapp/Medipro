@@ -11,7 +11,7 @@ export const U = {
   uLamp: { value: null }, uLampC: { value: new T.Vector3(0, 0, 320) },
   uHLp: { value: [new T.Vector3(), new T.Vector3()] }, uHLd: { value: new T.Vector3(1, 0, 0) }, uHLi: { value: 0 },
   uMir: { value: null }, uMirM: { value: new T.Matrix4() }, uMirOn: { value: 0 }, uMirPass: { value: 0 }, uMirP: { value: new T.Vector4(0, 1, 0, 0) },
-  uTA: { value: null }, uTB: { value: null }, uCarP: { value: new T.Vector3() }
+  uTA: { value: null }, uTB: { value: null }, uOA: { value: null }, uOI: { value: null }, uOF: { value: null }, uCarP: { value: new T.Vector3() }
 };
 
 export const GLSL = /* glsl */`
@@ -27,6 +27,11 @@ float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))
 float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){return vn(p)*.5+vn(p*2.03+7.1)*.27+vn(p*4.1+3.3)*.15+vn(p*8.3)*.08;}
+uniform sampler2DArray uOA; uniform sampler2D uOF; uniform highp sampler2D uOI;
+/** ortofoto real: bloques cercanos a 47 cm y mosaico lejano a 3,2 m; .a = 0 si no hay cobertura */
+vec4 orto(vec2 p,float bias){ vec2 b=p/480.,f=(p-vec2(-4800.,-5280.))/vec2(9600.,12960.); if(f.x<0.||f.y<0.||f.x>1.||f.y>1.)return vec4(0.); vec2 dx=dFdx(b)*bias,dy=dFdy(b)*bias; float l=texelFetch(uOI,ivec2(floor(b))+ivec2(10,11),0).r; vec3 c=l>.5?textureGrad(uOA,vec3(clamp(fract(b),.0006,.9994),l-1.),dx,dy).rgb:textureLod(uOF,f,max(0.,log2(max(length(dx),length(dy))*150.))).rgb; float ok=step(.05,c.r+c.g+c.b); return vec4(pow(c,vec3(2.2)),ok); }
+/** igual, con desenfoque fijo en metros */
+vec4 ortoM(vec2 p,float m){ vec2 b=p/480.,f=(p-vec2(-4800.,-5280.))/vec2(9600.,12960.); if(f.x<0.||f.y<0.||f.x>1.||f.y>1.)return vec4(0.); float l=texelFetch(uOI,ivec2(floor(b))+ivec2(10,11),0).r; vec3 c=l>.5?textureLod(uOA,vec3(clamp(fract(b),.002,.998),l-1.),max(0.,log2(m/.469))).rgb:textureLod(uOF,f,max(0.,log2(m/3.2))).rgb; return vec4(pow(c,vec3(2.2)),step(.05,c.r+c.g+c.b)); }
 float lpShadow(vec3 wp,vec3 N){
   float ndl=dot(N,uSunDir); if(ndl<=0.)return 0.;
   for(int c=0;c<3;c++){
