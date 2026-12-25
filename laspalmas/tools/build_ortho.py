@@ -1,6 +1,6 @@
 """Ortofoto 2024 (Gobierno de Canarias, CC-BY) -> bloques de 480 m para el juego y mosaico lejano.
 uso: build_ortho.py <carpeta con X_Y.jpg de 400 m a 20 cm, UTM 28N> <data>"""
-import sys, os, glob, json, numpy as np
+import sys, os, json, numpy as np
 from multiprocessing import Pool
 from PIL import Image
 from pyproj import Transformer
@@ -21,25 +21,24 @@ def flat(im):                                        # atenúa sombras propias y
     k = np.clip((.17/np.maximum(l, .012))**.42, .55, 2.6); sh = np.clip((.075-l)/.06, 0, 1)[..., None]
     a = a*k[..., None]; a = a*(1-sh)+a*sh*np.array([1.12, 1., .84])
     return Image.fromarray((np.clip(a, 0, 1)**(1/2.2)*255+.5).astype(np.uint8))
-def one(k):
-    i, j = k; im = crop(i*B, j*B, B, N)
-    if im is None: return None
-    a = np.asarray(im.resize((64, 64))).astype(float)
-    im = flat(im); sea = ((a[..., 2] > a[..., 0]*1.25) & (a.std(2) > 4)).mean()
-    if sea < .985: im.save(f'{OUT}/orto/{i}_{j}.webp', quality=52, method=5)
-    return i, j, np.asarray(im.resize((150, 150), Image.BOX)), sea
-def pack(D):                                          # 4x4 bloques por paquete: menos peticiones; indice.json = bloque -> [paquete, inicio, bytes]
-    G = {}; I = {}
-    for f in sorted(glob.glob(f'{D}/orto/*.webp')):
-        k = os.path.basename(f)[:-5]; i, j = map(int, k.split('_')); G.setdefault((i//4, j//4), []).append((k, f))
-    for n, (_, L) in enumerate(sorted(G.items())):
-        o = 0
-        with open(f'{D}/orto/{n}.bin', 'wb') as w:
-            for k, f in L: b = open(f, 'rb').read(); w.write(b); I[k] = [n, o, len(b)]; o += len(b); os.remove(f)
-    json.dump(I, open(f'{D}/orto/indice.json', 'w'), separators=(',', ':')); print('paquetes', len(G))
+def one(g):                                          # lámina de 2x2 bloques
+    M = Image.new('RGB', (2*N, 2*N)); R = []
+    for i in (2*g[0], 2*g[0]+1):
+        for j in (2*g[1], 2*g[1]+1):
+            im = crop(i*B, j*B, B, N) if i in BX and j in BZ else None
+            if im is None: continue
+            a = np.asarray(im.resize((64, 64))).astype(float); im = flat(im)
+            sea = ((a[..., 2] > a[..., 0]*1.25) & (a.std(2) > 4)).mean()
+            if sea < .985: M.paste(im, ((i-2*g[0])*N, (j-2*g[1])*N))
+            R.append((i, j, np.asarray(im.resize((150, 150), Image.BOX)), sea))
+    if any(r[3] < .985 for r in R): M.save(f'{OUT}/orto/{g[0]}_{g[1]}.webp', quality=52, method=5)
+    return R
 if __name__ == '__main__':
-    os.makedirs(f'{OUT}/orto', exist_ok=True); W = np.zeros((len(BZ)*150, len(BX)*150, 3), np.uint8)+90; n = 0
+    os.makedirs(f'{OUT}/orto', exist_ok=True); W = np.zeros((len(BZ)*150, len(BX)*150, 3), np.uint8)+90; I = []
     with Pool(4) as p:
-        for r in p.imap_unordered(one, [(i, j) for i in BX for j in BZ]):
-            if r: W[(r[1]-BZ[0])*150:(r[1]-BZ[0]+1)*150, (r[0]-BX[0])*150:(r[0]-BX[0]+1)*150] = r[2]; n += r[3] < .985
-    Image.fromarray(W).save(f'{OUT}/orto.webp', quality=72, method=5); print('bloques', n, 'lejano', W.shape); pack(OUT)
+        for R in p.imap_unordered(one, [(i, j) for i in sorted({b//2 for b in BX}) for j in sorted({b//2 for b in BZ})]):
+            for r in R:
+                W[(r[1]-BZ[0])*150:(r[1]-BZ[0]+1)*150, (r[0]-BX[0])*150:(r[0]-BX[0]+1)*150] = r[2]
+                if r[3] < .985: I.append(f'{r[0]}_{r[1]}')
+    json.dump(sorted(I), open(f'{OUT}/orto/indice.json', 'w'), separators=(',', ':'))
+    Image.fromarray(W).save(f'{OUT}/orto.webp', quality=72, method=5); print('bloques', len(I), 'lejano', W.shape)
