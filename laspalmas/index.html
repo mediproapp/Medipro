@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Las Palmas al volante</title>
+<meta name="claude:search" content="Simulador de coche en 3D ambientado en Las Palmas de Gran Canaria: calles, edificios, relieve y comercios reales tomados de datos abiertos. Se elige coche, lugar de salida, hora y tiempo, y se conduce con tráfico, semáforos y choques con física. También es un juego de conducción libre, al estilo de un mundo abierto.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700;800&family=Saira:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="Vista del juego"></canvas>
+
+<section id="load"><div>
+  <h1>Las Palmas al volante</h1>
+  <p id="lmsg">Preparando la ciudad…</p><div class="bar"><i id="lbar"></i></div>
+</div></section>
+
+<section id="menu" hidden>
+  <header><h1>Las Palmas al volante</h1><p>De La Isleta a Vegueta, calle a calle.</p></header>
+  <div class="body">
+    <h2>Coche</h2><div id="cars" class="list"></div>
+    <div id="cols" class="cols" role="group" aria-label="Color del coche"></div>
+    <h2>Salida</h2><div id="places" class="chips"></div>
+    <h2><label for="hour">Hora</label><output id="hourv"></output></h2><input id="hour" type="range" min="0" max="24" step="0.1">
+    <label class="chk"><input id="clock" type="checkbox"> El reloj avanza (una hora cada dos minutos)</label>
+    <h2>Tiempo</h2><div id="wx" class="chips"></div>
+    <h2><label for="dens">Tráfico</label><output id="densv"></output></h2><input id="dens" type="range" min="0" max="100" step="5">
+    <h2>Calidad gráfica</h2><div id="qual" class="chips"></div>
+    <h2>Conducción</h2>
+    <label class="chk"><input id="assist" type="checkbox"> Ayudas: ABS, tracción y estabilidad</label>
+    <label class="chk"><input id="auto" type="checkbox"> Cambio automático</label>
+    <label class="chk"><input id="snd" type="checkbox"> Sonido</label>
+    <details><summary>Controles</summary><dl>
+      <dt>W A S D o flechas</dt><dd>acelerar, frenar, girar</dd><dt>Espacio</dt><dd>freno de mano</dd><dt>Q / E</dt><dd>bajar o subir marcha en manual</dd><dt>C</dt><dd>cambiar de cámara</dd><dt>Ratón</dt><dd>arrastrar para mirar</dd><dt>V</dt><dd>mirar atrás</dd><dt>L</dt><dd>luces</dd><dt>B</dt><dd>claxon</dd><dt>R</dt><dd>volver a la calzada</dd><dt>M</dt><dd>mapa y ruta</dd><dt>H</dt><dd>ocultar indicadores</dd><dt>Esc</dt><dd>menú</dd><dt>Mando</dt><dd>gatillos, palanca izquierda, A freno de mano, Y cámara</dd></dl></details>
+    <details><summary>De dónde sale la ciudad</summary><p>Calles, edificios, árboles, semáforos y comercios: © colaboradores de OpenStreetMap y Overture Maps Foundation (ODbL, CDLA). Alturas: Google Open Buildings (CC BY 4.0). Relieve: Terrain Tiles. Imagen de satélite: Copernicus Sentinel-2. Las fachadas son materiales generados según el tipo y la altura de cada edificio, no fotografías.</p></details>
+  </div>
+  <footer><button id="go">Conducir</button></footer>
+</section>
+
+<div id="hud" hidden>
+  <div id="plate"><b id="street"></b><span id="lim" hidden></span></div>
+  <div id="toast" role="status"></div>
+  <canvas id="mini" width="440" height="440" aria-label="Minimapa"></canvas>
+  <div id="nav" hidden></div>
+  <div id="dash"><svg viewBox="0 0 220 130" aria-hidden="true"><path id="arcb" d="M20 120A90 90 0 0 1 200 120"/><path id="arcr" d="M20 120A90 90 0 0 1 200 120"/><path id="arc" d="M20 120A90 90 0 0 1 200 120"/></svg><b id="kmh">0</b><span>km/h</span><i id="gear">1</i><div id="tell"><u id="tL">Luces</u><u id="tT">TCS</u><u id="tH">Freno de mano</u></div></div>
+  <div id="btns"><button data-k="menu">Menú</button><button data-k="map">Mapa</button><button data-k="cam">Cámara</button><button data-k="reset">Recolocar</button></div>
+  <div id="fps" hidden></div>
+  <div id="touch" hidden><div><button data-t="l" aria-label="Izquierda">◀</button><button data-t="r" aria-label="Derecha">▶</button></div><div><button data-t="h" aria-label="Freno de mano">Mano</button><button data-t="b" aria-label="Freno">Freno</button><button data-t="g" aria-label="Acelerador">Gas</button></div></div>
+</div>
+
+<section id="map" hidden><canvas id="mapc"></canvas><div class="mb"><p>Pulsa en el mapa para trazar una ruta.</p><button id="mgo" disabled>Aparecer ahí</button><button id="mclr">Quitar ruta</button><button id="mx">Volver</button></div></section>
+<script type="module" src="js/main.js"></script>
+</body></html>
