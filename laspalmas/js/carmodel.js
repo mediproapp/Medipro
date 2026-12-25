@@ -25,7 +25,7 @@ export function carGeometry(id, hi, lo = false) {
   const roof = Math.max(...s.top.map(t => t[1])), K = hi ? [5, 5, 7] : lo ? [2, 1, 2] : [4, 3, 4];
   const half = x => {
     const yt = lerpP(s.top, x), yb0 = lerpP(s.belt, x), yb = Math.min(yb0, yt - .015), f = Math.max(0, (x - (xF - .95)) / .95), r = Math.max(0, ((xR + .75) - x) / .75); let w = W * (1 - (s.box ? .04 : .13) * f * f - (s.box ? .01 : .075) * r * r); for (const a of [ph.wb / 2, -ph.wb / 2]) w += (a < 0 ? s.hip : s.hip * .6) * Math.exp(-(((x - a) / .42) ** 2)) - (s.hip > .04 && a < 0 ? 0 : 0); w = Math.min(w, ph.wid / 2 + .02) - (s.hip > .04 ? .03 : 0);
-    const y0 = s.y0 + .05 * f * f + .1 * r * r, gh = Math.min(1, Math.max(0, (yt - yb) / (roof - Math.min(yb0, roof - .2)))), wb = w * .945, P = [];
+    const y0 = s.y0 + .05 * f * f + (s.box ? .1 : .19) * r * r, gh = Math.min(1, Math.max(0, (yt - yb) / (roof - Math.min(yb0, roof - .2)))), wb = w * .945, P = [];
     const low = [[w * .8, y0], [w * .955, y0 + .03], [w * .985, y0 + (yb - y0) * .28], [w, y0 + (yb - y0) * .58], [w * .992, yb - .1 * (yb - y0) - .02], [wb, yb]];
     const n1 = K[0] * 2; for (let i = 0; i <= n1; i++) { const t = i / n1 * 5, k = Math.min(4, t | 0), u = t - k, a = low[Math.max(0, k - 1)], b = low[k], c = low[k + 1], d = low[Math.min(5, k + 2)], cr = (p0, p1, p2, p3) => .5 * (2 * p1 + (p2 - p0) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u + (3 * p1 - p0 - 3 * p2 + p3) * u ** 3); P.push([cr(a[0], b[0], c[0], d[0]), cr(a[1], b[1], c[1], d[1]), i / n1 * .5]); }
     const rl = yb + (yt - yb) * (s.box ? .93 : .87), wr = wb + ((s.bus ? s.wr : s.wr * W / .895) - wb) * Math.min(1, gh * 1.02), e = gh < .12 ? 0 : 1, wR = gh > .001 ? wr : wb * .97;
@@ -44,7 +44,7 @@ export function carGeometry(id, hi, lo = false) {
     if (!s.bus && !lo) for (const d of s.doors.slice(1, 3)) if (!s.box) { const hx = d + .16; g.ell(hx, lerpP(s.belt, hx) - .1, z * (W * .985 + s.hip * .1), .085, .016, .022, 4, 6); } }
   const px = s.bulge, pz = .26, plate = (x, y, d) => { const st = g.q.length; for (const [i, j] of [[0, 0], [1, 0], [1, 1], [0, 1]]) g.v(x, y + (j - .5) * .115, (i - .5) * -2 * pz * d, 5, i, j); g.tri(st, st + 1, st + 2); g.tri(st, st + 2, st + 3); };
   plate(xF + .012, s.gr[0] - .0 + (s.gr[0] > .5 ? -.2 : .02), 1); plate(xR - .012, s.box ? .62 : id === 'deportivo' ? .52 : .74, -1);
-  if (!s.box) for (const z of id === 'deportivo' ? [-.18, .18] : id === 'compacto' ? [-.55, .55] : [.52]) g.cyl(xR - .03, xR + .2, s.y0 + .1, z, .042, 3); if (s.spoiler) { const y = lerpP(s.top, s.ws[2] - .02); g.ell(s.ws[2] - .05, y - .012, 0, .14, .02, s.wr - .02, 4, 10); }
+  if (!s.box) for (const z of id === 'deportivo' ? [-.18, .18] : id === 'compacto' ? [-.55, .55] : [.52]) g.cyl(xR - .025, xR + .2, s.y0 + .235, z, .042, 3); if (s.spoiler) { const y = lerpP(s.top, s.ws[2] - .02); g.ell(s.ws[2] - .05, y - .012, 0, .14, .02, s.wr - .02, 4, 10); }
   if (id === 'deportivo') g.ell(-1.78, .96, 0, .13, .018, .58, 4, 10); if (s.rails) for (const z of [-1, 1]) g.box(-1.45, -.05, 1.5, 1.6, z * .62 - .015, z * .62 + .015, 3); if (id === 'taxi') { g.box(-.32, -.18, 1.46, 1.6, -.24, .24, 8); }
   g.box(s.ws[0] - .3, s.ws[0] - .12, lerpP(s.top, s.ws[0]) - .13, lerpP(s.top, s.ws[0]) - .03, -W * .8, W * .8, 6);
   if (s.bus) { g.box(-3.6, -1, 3.03, 3.28, -.8, .8, 4); g.box(1, 3, 3.03, 3.2, -.75, .75, 4); }
@@ -135,4 +135,6 @@ export const wheelMaterial = () => std({ roughness: .8, side: T.DoubleSide }, { 
   else if(vQ<1.5){ diffuseColor.rgb=vec3(.58,.59,.61); metalnessFactor=.95; roughnessFactor=.26; }
   else { diffuseColor.rgb=mix(vec3(.02),vec3(.32),smoothstep(.0,.01,.7*.22-r)*step(.05,r)); metalnessFactor=.8*step(r,.154); roughnessFactor=.4+.15*sin(r*900.); lpAO*=.5; } normal=normalize((viewMatrix*vec4(nW,0.)).xyz);` });
 export const shape = id => S[id];
+/** Distancia del centro de la carrocería al centro de la batalla. */
+export const centerOf = id => CARS[id].phys.wb / 2 + S[id].fo - CARS[id].phys.len / 2;
 export const wheelOf = id => ({ R: CARS[id].phys.R, w: id === 'deportivo' ? .29 : id === 'guagua' ? .3 : .22 });

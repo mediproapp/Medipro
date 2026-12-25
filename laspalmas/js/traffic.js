@@ -1,7 +1,7 @@
 // Tráfico: IDM en carriles reales, sentidos únicos, semáforos, cesión en cruces, giros con curvas de Bézier, aparcados y paso a física al chocar.
 import * as T from '../vendor/three.module.js';
 import { CARS } from './cars.js';
-import { carGeometry, carMaterial, wheelGeometry, wheelMaterial, wheelOf } from './carmodel.js';
+import { carGeometry, carMaterial, wheelGeometry, wheelMaterial, wheelOf, centerOf } from './carmodel.js';
 import { shadowTwin } from './core.js';
 import { Slab, boxHit, slabHit } from './vehicle.js';
 const TYPES = ['compacto', 'utilitario', 'suv', 'taxi', 'furgoneta', 'guagua', 'deportivo'], MIX = [.3, .24, .2, .11, .08, .045, .025];
@@ -12,9 +12,21 @@ class Car {
   constructor(id, r) { this.id = id; const p = CARS[id].phys; this.len = p.len; this.wid = p.wid; this.wb = p.wb; this.m = p.mass; const c = id === 'taxi' ? [.9, .9, .87] : id === 'guagua' ? [.92, .55, 0] : id === 'furgoneta' ? [.85, .85, .83] : COL[r * COL.length | 0]; this.col = c; this.rnd = r * 97 % 1; this.v = 0; this.a = 0; this.x = this.z = this.y = this.yaw = 0; this.ph = 0; this.steer = 0; this.dent = [0, 0, 0, 0]; this.L = [0, 0, 0, 0]; this.T = .95 + r * .6; this.acc = 1.4 + r * 1.1; this.slab = null; this.parked = false; this.wait = 0; this.hz = 0; this.pitch = 0; this.roll = 0; this.nx = this.nz = 0; this.near = false; }
   hull() { return this.slab ? this.slab.hull() : { x: this.x, z: this.z, fx: Math.cos(this.yaw), fz: Math.sin(this.yaw), hl: this.len / 2, hw: this.wid / 2 }; }
 }
+/** Oclusión ambiental analítica bajo cada coche: una caja redondeada que oscurece el asfalto. */
+class Under {
+  constructor(scene, n = 280) {
+    const g = new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2); this.s = new T.InstancedBufferAttribute(new Float32Array(n * 3), 3); g.setAttribute('iS', this.s);
+    this.m = new T.InstancedMesh(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, blending: T.CustomBlending, blendSrc: T.ZeroFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor,
+      vertexShader: 'attribute vec3 iS;varying vec2 p;varying vec3 s;void main(){s=iS;p=position.xz*(iS.xy*2.+.8);gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(p.x,.02,p.y,1.);}',
+      fragmentShader: 'varying vec2 p;varying vec3 s;void main(){vec2 q=abs(p)-s.xy+.4;float d=length(max(q,0.))+min(max(q.x,q.y),0.)-.4;gl_FragColor=vec4(0.,0.,0.,s.z*smoothstep(.36,-.42,d));}' }), n);
+    this.m.frustumCulled = false; this.m.renderOrder = 2; this.max = n; scene.add(this.m);
+  }
+  add(M, len, wid, k) { const i = this.m.count; if (i >= this.max) return; this.m.setMatrixAt(i, M); this.s.setXYZ(i, len / 2, wid / 2, k); this.m.count++; }
+  flush() { this.m.instanceMatrix.needsUpdate = this.s.needsUpdate = true; }
+}
 export class Traffic {
   constructor(scene, city, q) {
-    this.c = city; this.cars = []; this.max = q.cars; this.maxP = q.parked; this.R = 330; this.t = 0; this.lanes = new Map(); this.node = new Map(); this.sig = new Set(city.roads.signals); this.parkDone = new Set(); this.sound = null; this.im = {}; this.wm = {}; const wmat = wheelMaterial();
+    this.c = city; this.cars = []; this.max = q.cars; this.maxP = q.parked; this.R = 330; this.t = 0; this.lanes = new Map(); this.node = new Map(); this.sig = new Set(city.roads.signals); this.parkDone = new Set(); this.sound = null; this.im = {}; this.wm = {}; this.un = new Under(scene); const wmat = wheelMaterial();
     for (const lod of [0, 1]) for (const id of TYPES) { // dos niveles de detalle: cerca y lejos
       const n = (id === 'guagua' ? 14 : id === 'furgoneta' ? 40 : 90) * (lod ? 2 : 1) >> (lod ? 0 : 1), g = carGeometry(id, false, !!lod), A = (k, s) => { const a = new T.InstancedBufferAttribute(new Float32Array(n * s), s); a.setUsage(T.DynamicDrawUsage); g.setAttribute(k, a); return a; }, m = new T.InstancedMesh(g, carMaterial(id, true), n); m.a = { iC: A('iC', 3), iL: A('iL', 4), iX: A('iX', 4), iD: A('iD', 4) }; m.instanceMatrix.setUsage(T.DynamicDrawUsage); m.count = 0; m.frustumCulled = false; if (lod) m.layers.enable(2); shadowTwin(m); scene.add(m); this.im[id + lod] = m;
       const w = wheelOf(id), W = new T.InstancedMesh(wheelGeometry(w.R, w.w, false, !!lod), wmat, n * 4); W.instanceMatrix.setUsage(T.DynamicDrawUsage); W.count = 0; W.frustumCulled = false; shadowTwin(W); scene.add(W); this.wm[id + lod] = W;
@@ -92,14 +104,15 @@ export class Traffic {
     if (s.still > 25 && dp > 45) c.dead = true;
   }
   collidePlayer(pl) { const H = pl.hull(); for (const c of this.cars) if (c.slab && Math.abs(c.x - pl.p[0]) + Math.abs(c.z - pl.p[2]) < c.len + 10) { const q = boxHit(H, c.hull()); if (q) { pl.hit(...q, c.slab); this.dent(c, q[3], q[4], pl); } } }
-  draw(night, cam) {
+  draw(night, cam, pl) {
+    const un = this.un; un.m.count = 0; if (pl) { const v = pl.v, h = v.w.reduce((a, w) => a + Math.max(0, pl.g.position.y - (w.gy ?? pl.g.position.y)), 0) / 4; un.add(this.o3.makeTranslation(centerOf(pl.id), -h, 0).premultiply(pl.g.matrixWorld), v.s.len, v.s.wid, .82 * Math.max(0, 1 - h * 1.6)); }
     const n = {}; for (const id in this.im) n[id] = 0; const F = new T.Vector3(0, 0, -1).transformDirection(cam.matrixWorld), o = this.o, M = this.o2, W = this.o3, cx = cam.position.x, cz = cam.position.z;
     for (const c of this.cars) {
       const dx = c.x - cx, dz = c.z - cz, d2 = dx * dx + dz * dz; if (d2 > 400 * 400 || d2 > 60 * 60 && dx * F.x + dz * F.z < 0) continue; let key = c.id + (d2 * (cam.fov / 56) ** 2 > 34 * 34 ? 1 : 0); if (n[key] >= this.im[key].instanceMatrix.count) key = c.id + 1; const im = this.im[key], i = n[key]; if (i >= im.instanceMatrix.count) continue; n[key]++; const P = CARS[c.id].phys;
       this.e.set(0, -c.yaw, 0); o.rotation.set((c.gr || 0) + c.roll, -c.yaw, (c.gp || 0) + c.pitch, 'YZX'); o.position.set(c.x, c.y, c.z); o.updateMatrix(); im.setMatrixAt(i, o.matrix); const on = night > .35 && (!c.parked || c.slab) ? 1 : 0, a = im.a; a.iC.array.set(c.col, i * 3); a.iL.array.set([c.L[0], on, c.L[2], c.L[3]], i * 4); a.iX.array.set([c.rnd, (c.rnd * 13) % 1, (c.rnd * 29) % 1, c.parked ? 1 : 0], i * 4); a.iD.array.set(c.dent, i * 4);
-      const wo = wheelOf(c.id), wm = this.wm[key]; o.rotation.set((c.gr || 0), -c.yaw, (c.gp || 0), 'YZX'); o.updateMatrix(); M.copy(o.matrix); for (let k = 0; k < 4; k++) { const f = k < 2, r = k & 1; W.makeRotationFromEuler(E1.set(0, f ? -c.steer : 0, 0)); W.multiply(R1.makeRotationZ(-c.ph)); if (!r) W.multiply(FL); W.setPosition((f ? 1 : -1) * P.wb / 2, P.R, (r ? 1 : -1) * (P.wid / 2 - wo.w / 2 - .02)); W.premultiply(M); wm.setMatrixAt(i * 4 + k, W); }
+      const wo = wheelOf(c.id), wm = this.wm[key]; o.rotation.set((c.gr || 0), -c.yaw, (c.gp || 0), 'YZX'); o.updateMatrix(); M.copy(o.matrix); if (d2 < 9000) un.add(W.makeTranslation(centerOf(c.id), 0, 0).premultiply(M), P.len, P.wid, .82); for (let k = 0; k < 4; k++) { const f = k < 2, r = k & 1; W.makeRotationFromEuler(E1.set(0, f ? -c.steer : 0, 0)); W.multiply(R1.makeRotationZ(-c.ph)); if (!r) W.multiply(FL); W.setPosition((f ? 1 : -1) * P.wb / 2, P.R, (r ? 1 : -1) * (P.wid / 2 - wo.w / 2 - .02)); W.premultiply(M); wm.setMatrixAt(i * 4 + k, W); }
     }
-    for (const id in this.im) { const m = this.im[id], w = this.wm[id]; m.count = m.userData.twin.count = n[id]; w.count = w.userData.twin.count = n[id] * 4; m.instanceMatrix.needsUpdate = w.instanceMatrix.needsUpdate = true; for (const k in m.a) m.a[k].needsUpdate = true; }
+    un.flush(); for (const id in this.im) { const m = this.im[id], w = this.wm[id]; m.count = m.userData.twin.count = n[id]; w.count = w.userData.twin.count = n[id] * 4; m.instanceMatrix.needsUpdate = w.instanceMatrix.needsUpdate = true; for (const k in m.a) m.a[k].needsUpdate = true; }
   }
 }
 const E1 = new T.Euler(), R1 = new T.Matrix4(), FL = new T.Matrix4().makeRotationY(Math.PI);

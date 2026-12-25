@@ -56,7 +56,7 @@ Son 1.356 calles con nombre, 39.526 edificios con su planta real, 45.763 árbole
 | PBR, normal y roughness maps generados | `js/textures.js`, `js/materials.js` |
 | Interior mapping en ventanas y comercios, materiales emisivos | `js/materials.js` |
 | Iluminación por imagen (cielo a PMREM) | `js/sky.js` |
-| Sombras suaves en cascada, sombras de contacto, oclusión ambiental | `js/core.js`, `js/post.js` |
+| Sombras suaves en cascada, sombras de contacto, oclusión ambiental | `js/core.js`, `js/post.js`, `js/traffic.js` |
 | Reflejos planares en calzada mojada | `js/post.js` |
 | Luz volumétrica, bloom HDR, tone mapping ACES | `js/post.js` |
 | Clearcoat y pintura metalizada | `js/carmodel.js` |

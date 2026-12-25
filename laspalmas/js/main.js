@@ -104,7 +104,7 @@ function frame(dt, raw = dt) {
     if (state !== 'pause') { let n = Math.max(1, Math.ceil(dt / .021)); if (state === 'menu') { const c = ctl; ctl = { thr: 0, brk: 0, steer: .35, hb: 1 }; sim(dt); ctl = c; } else while (n--) sim(dt / Math.max(1, Math.ceil(dt / .021))); }
     const v = pl.v, p = v.p; if (state !== 'pause') pl.sync(dt, sky.night, wet.v); city.update(p[0], p[2]); if (refillT > 0 && (refillT += dt) > .25) { refillT = 0; props.last[0] = 1e9; }
     if (state === 'play') { rig.update(dt, pl, back); if (rig.didCut) { rig.didCut = false; post.cut = true; post.had = false; } } else rig.menu(dt, pl, innerWidth > 700 ? [-Math.min(430, innerWidth) / 2, 0] : [0, innerHeight * .28]);
-    props.update(r, p[0], p[2], tf, sky.night); tf.draw(sky.night, cam); fx.weather({ ...w, rain: wet.rain > .05 ? wet.rain : 0 }, v.v); fx.flush(); draw(dt); frames++; hud(dt, raw);
+    props.update(r, p[0], p[2], tf, sky.night); tf.draw(sky.night, cam, pl); fx.weather({ ...w, rain: wet.rain > .05 ? wet.rain : 0 }, v.v); fx.flush(); draw(dt); frames++; hud(dt, raw);
     if (snd.on) { const sl = Math.max(...v.w.map(a => a.ground && city.onRoad(v.p[0], v.p[2]) ? a.slip : 0)), e = city.isSea(p[0] + 60, p[2]) || city.isSea(p[0] - 60, p[2]) || city.isSea(p[0], p[2] - 60); state === 'play' && snd.update(v, sl, wet.rain, e ? 1 : 0, pl.id); }
   } catch (e) { state = 'load'; fail(e); }
 }
