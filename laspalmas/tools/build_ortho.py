@@ -1,6 +1,6 @@
 """Ortofoto 2024 (Gobierno de Canarias, CC-BY) -> bloques de 480 m para el juego y mosaico lejano.
 uso: build_ortho.py <carpeta con X_Y.jpg de 400 m a 20 cm, UTM 28N> <data>"""
-import sys, os, numpy as np
+import sys, os, glob, json, numpy as np
 from multiprocessing import Pool
 from PIL import Image
 from pyproj import Transformer
@@ -28,9 +28,18 @@ def one(k):
     im = flat(im); sea = ((a[..., 2] > a[..., 0]*1.25) & (a.std(2) > 4)).mean()
     if sea < .985: im.save(f'{OUT}/orto/{i}_{j}.webp', quality=52, method=5)
     return i, j, np.asarray(im.resize((150, 150), Image.BOX)), sea
+def pack(D):                                          # 4x4 bloques por paquete: menos peticiones; indice.json = bloque -> [paquete, inicio, bytes]
+    G = {}; I = {}
+    for f in sorted(glob.glob(f'{D}/orto/*.webp')):
+        k = os.path.basename(f)[:-5]; i, j = map(int, k.split('_')); G.setdefault((i//4, j//4), []).append((k, f))
+    for n, (_, L) in enumerate(sorted(G.items())):
+        o = 0
+        with open(f'{D}/orto/{n}.bin', 'wb') as w:
+            for k, f in L: b = open(f, 'rb').read(); w.write(b); I[k] = [n, o, len(b)]; o += len(b); os.remove(f)
+    json.dump(I, open(f'{D}/orto/indice.json', 'w'), separators=(',', ':')); print('paquetes', len(G))
 if __name__ == '__main__':
     os.makedirs(f'{OUT}/orto', exist_ok=True); W = np.zeros((len(BZ)*150, len(BX)*150, 3), np.uint8)+90; n = 0
     with Pool(4) as p:
         for r in p.imap_unordered(one, [(i, j) for i in BX for j in BZ]):
             if r: W[(r[1]-BZ[0])*150:(r[1]-BZ[0]+1)*150, (r[0]-BX[0])*150:(r[0]-BX[0]+1)*150] = r[2]; n += r[3] < .985
-    Image.fromarray(W).save(f'{OUT}/orto.webp', quality=72, method=5); print('bloques', n, 'lejano', W.shape)
+    Image.fromarray(W).save(f'{OUT}/orto.webp', quality=72, method=5); print('bloques', n, 'lejano', W.shape); pack(OUT)
