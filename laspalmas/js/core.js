@@ -52,7 +52,7 @@ float lpShadow(vec3 wp,vec3 N){
 vec4 lpLampRaw(vec2 xz){vec2 u=(xz-uLampC.xy)/uLampC.z+.5;vec2 e=abs(u*2.-1.);float f=1.-smoothstep(.85,1.,max(e.x,e.y));return f<=0.?vec4(0.):texture(uLamp,u)*f;}
 vec3 lpLamp(vec3 wp,vec3 N){
   vec4 l=lpLampRaw(wp.xz+N.xz*1.4); float w=max(l.r,max(l.g,l.b)); if(w<.0005)return vec3(0.);
-  float y=wp.y-l.a/w; l.rgb/=1.+w*.75; return l.rgb*1.35*sat(1.-(y-1.)/9.5)*(.45+.55*sat(N.y*.7+.3*(1.-abs(N.y))+.2));
+  float y=wp.y-l.a/w; l.rgb/=1.+w*.75; return l.rgb*1.05*sat(1.-(y-1.)/9.5)*(.45+.55*sat(N.y*.7+.3*(1.-abs(N.y))+.2));
 }
 float lpBeam(vec3 d,float r){                       // haz de cruce: corte horizontal y caída suave
   float f=dot(d,uHLd); if(f<.2)return 0.; vec3 s=normalize(cross(uHLd,vec3(0,1,0))); vec3 u=cross(s,uHLd);
@@ -99,7 +99,7 @@ export function enhance(mat, h = {}) {
         float wn2_; { vec3 wn2=normalize((vec4(normal,0.)*viewMatrix).xyz); wn2_=wn2.y; vec3 L_=lpLamp(vWP,wn2)+lpHead(vWP,wn2);
           reflectedLight.directDiffuse+=L_*material.diffuseContribution*1.1;
           vec3 hv=normalize(V_+vec3(0,1,0)); reflectedLight.directSpecular+=L_*pow(sat(dot(wn2,hv)),mix(180.,6.,material.roughness))*(1.-material.roughness)*.35; }
-        reflectedLight.indirectDiffuse+=uNight*vec3(.030,.026,.024)*(.6+.4*wn2_)*material.diffuseContribution; reflectedLight.indirectDiffuse*=lpAO; reflectedLight.indirectSpecular*=mix(1.,lpAO,.8); ${h.light || ''}`)
+        reflectedLight.indirectDiffuse+=(uNight*vec3(.030,.026,.024)+uSunCol*sat(uSunDir.y*2.)*vec3(.050,.045,.038)*(1.-uNight))*(.6+.4*wn2_)*material.diffuseContribution; reflectedLight.indirectDiffuse*=lpAO; reflectedLight.indirectSpecular*=mix(1.,lpAO,.8); ${h.light || ''}`)
       .replace('#include <opaque_fragment>', `outgoingLight+=lpExtra; ${h.out || ''}
         #include <opaque_fragment>
         gl_FragColor.rgb=lpFog(gl_FragColor.rgb,vWP); gl_FragColor.rgb=min(gl_FragColor.rgb,vec3(60.)); ${h.post || ''}`);

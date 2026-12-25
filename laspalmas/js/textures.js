@@ -18,7 +18,7 @@ void M(vec2 p,out vec3 c,out float r,out float h,out float ao){
  ao=1.;r=.85;h=0.;c=vec3(.5);
  if(id==0){ // enfoscado con chorretones suaves
   float f=F(p,8.,5),g=F(p+.3,64.,3);h=g*.004+f*.004;c=vec3(.86+.1*f-.05*g);r=.82+.12*g;
-  float cr=W(p+.03*F(p,6.,2),3.).y-W(p+.03*F(p,6.,2),3.).x;float k=1.-S(0.,.012,cr);k*=S(.55,.7,F(p+.6,4.,2));h-=k*.003;c*=1.-k*.35;}
+  float cr=W(p+.03*F(p,6.,2),3.).y-W(p+.03*F(p,6.,2),3.).x;float k=1.-S(0.,.012,cr);k*=S(.62,.74,F(p+.6,4.,2));h-=k*.0015;c*=1.-k*.16;}
  else if(id==1){ // cantería azul de Arucas: sillares
   vec2 q=p*vec2(4.,8.);float row=floor(q.y);q.x+=mod(row,2.)*.5+.12*H(vec2(row,3.));vec2 i=vec2(mod(floor(q.x),4.),row),f=fract(q);
   float d=box(f,vec2(.012,.024),.03);float m=S(.0,-.03,d);float g=F(p,48.,4),b=F(p,9.,3);h=m*.012+g*.005*m;

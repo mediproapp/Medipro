@@ -52,8 +52,8 @@ export function seaMaterial(sat, ext) {
   return std({ roughness: .1, metalness: 0 }, { uniforms: { uSat: { value: sat }, uExt: { value: new T.Vector4(...ext) } }, fa: `uniform sampler2D uSat; uniform vec4 uExt;
     float wv(vec2 p,float t){float s=0.,a=.5;vec2 d=vec2(.8,.6);for(int i=0;i<5;i++){s+=a*(1.-abs(vn(p+d*t*(1.+float(i)*.35))*2.-1.));p=mat2(1.6,1.2,-1.2,1.6)*p;d=d.yx*vec2(-1.,1.);a*=.48;}return s;}`,
     fs: /* glsl */`float d_=length(vWP-cameraPosition); vec2 p=vWP.xz*.11; float e=.06+d_*.0006,k=1./(1.+d_*.004); float h0=wv(p,uTime*.32),hx=wv(p+vec2(e,0.),uTime*.32),hz=wv(p+vec2(0.,e),uTime*.32);
-     vec2 q=(vWP.xz-uExt.xy)/uExt.zw; vec3 s=texture(uSat,vec2(q.x,1.-q.y)).rgb; float in_=step(0.,q.x)*step(q.x,1.)*step(0.,q.y)*step(q.y,1.); s*=s; float sh=sat((s.g-.012)*14.)*in_; float br=sat((min(s.r,min(s.g,s.b))-.09)*6.)*in_;
-     vec3 nW=normalize(vec3((h0-hx)/e*.16*k,1.,(h0-hz)/e*.16*k)); vec3 c=mix(vec3(.004,.022,.045),vec3(.02,.17,.19),sh); float foam=smoothstep(.62,.8,h0)*(.12+br*1.4+sh*.25)*smoothstep(.4,.7,vn(vWP.xz*1.3+uTime*.4)+br*.3); c=mix(c,vec3(.8),sat(foam)); 
+     vec2 q=(vWP.xz-uExt.xy)/uExt.zw; vec3 s=texture(uSat,vec2(q.x,1.-q.y)).rgb; float in_=step(0.,q.x)*step(q.x,1.)*step(0.,q.y)*step(q.y,1.); s*=s; float sh=sat((s.g-.012)*14.)*in_; float br=sat((min(s.r,min(s.g,s.b))-.13)*5.)*in_;
+     vec3 nW=normalize(vec3((h0-hx)/e*.16*k,1.,(h0-hz)/e*.16*k)); vec3 c=mix(vec3(.004,.022,.045),vec3(.014,.12,.14),sh); float foam=smoothstep(.62,.8,h0)*(.05+br*.6+sh*.04)*smoothstep(.4,.7,vn(vWP.xz*1.3+uTime*.4)+br*.3); c=mix(c,vec3(.8),sat(foam)); 
      diffuseColor.rgb=c; roughnessFactor=mix(.09+min(d_*.00005,.16),.7,sat(foam)); normal=normalize((viewMatrix*vec4(nW,0.)).xyz); lpExtra+=uAmb*vec3(.0,.05,.05)*sh+uSunCol*vec3(0.,.012,.011)*sh*(.6+h0);` });
 }
 
@@ -131,7 +131,7 @@ export function buildingMaterial() {
               else { vec3 dn=normalize(vec3(vt.xy,vt.z)); float li; vec3 rm=vec3(.25); li=.8; float dp=kind==1.?5.5:3.8; if(uMirPass<.5&&dist<260.)rm=room(vec2(fx,fy-ch*.5)+vt.xy/vt.z*dep*near,vec2(bw,ch)*.5,dp,dn,r1,r2,kind,li);
                 if(st!=6&&st!=10&&kind<.5){float cu=step(.5,r2)*smoothstep(.42,.5,abs(qp.x)/wh.x*.5+r1*.18);rm=mix(rm,vec3(.7,.66,.6)*(.8+.2*sin(qp.x*60.)),cu*.9);}
                 float on=kind==1.?step(.25,r1):st==6?step(rh(sd,f,2.),.45):step(r2*.6+r1*.4,.36); lit=on>.5; 
-                em=rm*(uAmb*.16+uSunCol*.012*sat(lt.z))*li+rm*warm*li*on*night*(kind==1.?1.5:.62)*(.6+.6*r1)+rm*on*.05*float(kind==1.); c2=vec3(.012,.015,.017); if(st==6)c2=vec3(.01,.03,.04); r_=.045; b2=vec3(vn(wuv*.9+r1*40.)-.5,vn(wuv*.8+9.)-.5,0.)*.018;
+                em=rm*(uAmb*vec3(.30,.27,.22)+uSunCol*(.012+.03*sat(lt.z)))*li+rm*warm*li*on*(night*(kind==1.?.62:.5)*(.6+.6*r1)+(1.-night)*(kind==1.?.34:.05)); c2=vec3(.012,.015,.017); if(st==6)c2=vec3(.01,.03,.04); r_=.045; b2=vec3(vn(wuv*.9+r1*40.)-.5,vn(wuv*.8+9.)-.5,0.)*.018;
                 if(st==10){ vec3 tint=mix(vec3(.55,.5,.08),vec3(.2,.33,.12),step(.5,rh(cx,f,4.)));float lf=smoothstep(.5,.62,fbm(vec2(uv.x*.55,uv.y*.35)+3.)+.25*abs(sin((uv.x+uv.y*.6)*1.4)));c2=mix(tint*.4,vec3(.05,.12,.05),lf);em*=mix(vec3(1.,.95,.5),vec3(.4,.7,.3),lf); } if(st==3||st==6)specularBoost=1.; } }
             c2=mix(c2,fr*(.8+.2*sa.g),fm); em*=1.-fm; r_=mix(r_,.4,fm); b2*=1.-fm; }
           col=mix(col,c2,in1); ro=mix(ro,r_,in1); bump=mix(bump,b2,in1); lpSunMul=mix(1.,sunm,in1); lpExtra+=em*in1; lpAO=mix(lpAO,1.,in1); specW=in1*step(r_,.2); }

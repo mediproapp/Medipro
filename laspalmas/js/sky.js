@@ -56,7 +56,7 @@ export class Sky {
     const az = Math.floor((Math.atan2(s.z, s.x) / 6.2831853 + .5) * 255), z = rd(128, 110), z2 = rd(64, 80), hs = rd(az, 20), ho = rd((az + 128) % 256, 22), hq = rd((az + 64) % 256, 22);
     const g = w.gray, mixg = (a, k) => { const l = (a[0] + a[1] + a[2]) / 3; return a.map(v => v + (l * k - v) * g); };
     const amb = mixg([0, 1, 2].map(i => (z[i] + z2[i]) * .75), 1.5); U.uAmb.value.set(...amb);
-    const fg = mixg([0, 1, 2].map(i => ho[i] * .5 + hq[i] * .5), .9), fs = mixg(hs, .9); U.uFogCol.value.set(...fg); U.uFogSun.value.set(...fs.map((v, i) => Math.min(v, fg[i] * 3.5 + .5)));
+    let fg = mixg([0, 1, 2].map(i => ho[i] * .5 + hq[i] * .5), .9), fs = mixg(hs, .9); if (w.dust) { const l = (fg[0] + fg[1] + fg[2]) / 3 * 1.15; fg = [l * 1.15, l * .95, l * .68]; fs = fs.map((v, i) => Math.min(v, fg[i] * 2.2)); } U.uFogCol.value.set(...fg); U.uFogSun.value.set(...fs.map((v, i) => Math.min(v, fg[i] * 3.5 + .5)));
     U.uFogD.value = w.fog; U.uNight.value = night; this.u.sunD.value.copy(s); this.u.moonD.value.copy(moon); this.u.cover.value = w.cover; this.u.cdark.value = w.gray;
     this.sun.position.copy(U.uSunDir.value).multiplyScalar(100); this.sun.color.setRGB(1, 1, 1); this.sun.intensity = 1; this.sun.color.setRGB(U.uSunCol.value.x, U.uSunCol.value.y, U.uSunCol.value.z);
     if (this.env) this.env.dispose(); this.env = this.pm.fromScene(this.es, .02, .1, 20, { size: 128 }); this.scene.environment = this.env.texture; this.scene.environmentIntensity = 1;

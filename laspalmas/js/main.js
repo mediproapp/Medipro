@@ -38,7 +38,7 @@ const fail = e => { console.error(e); window.done = 2; $('load').hidden = false;
 const prog = (v, m) => { $('lbar').style.width = (v * 100).toFixed(1) + '%'; if (m) $('lmsg').textContent = m; };
 const tick = () => new Promise(r => setTimeout(r, 0));
 
-let r, scene, cam, sky, city, sh, mir, post, props, tf, fx, snd, pl, rig, nav, extra = [], q = { ...QUAL[S.q] }, state = 'load', started = false, scale = 1, wet = { v: 0, pud: 0, rain: 0 }, camK = 0, ctl = { thr: 0, brk: 0, steer: 0, hb: 0 }, back = false, dirtySky = true, skyT = 0, refillT = 0, safe = null, sunk = 0;
+let r, scene, cam, sky, city, sh, mir, post, props, tf, fx, snd, pl, rig, nav, extra = [], q = { ...QUAL[S.q] }, state = 'load', started = false, scale = 1, wet = { v: 0, pud: 0, rain: 0 }, camK = 0, ctl = { thr: 0, brk: 0, steer: 0, hb: 0 }, back = false, dirtySky = true, skyT = 0, refillT = 0, safe = null, sunk = 0, flipT = 0;
 
 function resize() { const W = innerWidth, H = innerHeight; r.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); const s = Math.min(q.scale, q.scale > 1 ? devicePixelRatio : 1) * scale; post.resize(Math.max(320, W * s | 0), Math.max(180, H * s | 0)); post.had = false; }
 function gfx() { // cadena de render según la calidad
@@ -50,7 +50,7 @@ function drive(e, d, i, s) { const p = tf.pos(e, d, i, s); return [p[0], p[1], M
 function spot(x, z, yaw) { // punto de carril legal más cercano
   const h = nav.near(x, z, e => nav.ok(e) && e.cl < 8 && e.L > 12) || nav.near(x, z, e => nav.ok(e)); const e = h.e, q0 = city.at(e, h.s); let d = 1; if (!e.ow) d = yaw === undefined ? (h.off >= 0 ? 1 : -1) : q0[2] * Math.cos(yaw) + q0[3] * Math.sin(yaw) >= 0 ? 1 : -1; const m = Math.min(e.L / 2, 9), s = clamp(d > 0 ? h.s : e.L - h.s, m, e.L - m); return drive(e, d, tf.nl(e, d) - 1, s);
 }
-function place(x, z, yaw) { pl.v.reset(x, z, yaw, city.height(x, z, 1e9)); pl.skids.cut(); rig.cut(); post.had = false; post.cut = true; safe = [x, z, yaw]; sunk = 0; for (const c of tf.cars) if (!c.parked && Math.hypot(c.x - x, c.z - z) < 12) c.dead = true; tf.cars = tf.cars.filter(c => !c.dead); }
+function place(x, z, yaw) { pl.v.reset(x, z, yaw, city.height(x, z, 1e9)); pl.skids.cut(); rig.cut(); post.had = false; post.cut = true; safe = [x, z, yaw]; sunk = 0; flipT = 0; for (const c of tf.cars) if (!c.parked && Math.hypot(c.x - x, c.z - z) < 12) c.dead = true; tf.cars = tf.cars.filter(c => !c.dead); }
 async function goto(x, z, yaw) { const p = yaw === undefined ? spot(x, z) : [x, z, yaw]; state = 'wait'; for (let i = 0; i < 900 && !city.ready(p[0], p[1]); i++) { city.update(p[0], p[1]); await new Promise(r => setTimeout(r, 20)); } place(...p); fill(); props.update(r, p[0], p[1], tf, sky.night, true); }
 function fill() { const p = pl.v.p; for (let i = 0; i < 400 && tf.cars.filter(c => !c.parked).length < tf.max; i++) tf.spawn(p[0], p[2], false); }
 
@@ -61,7 +61,7 @@ const phys = {
   grip: (x, z) => (city.onRoad(x, z) ? 1 : .86) * (1 - .27 * wet.v)
 };
 
-function setSky() { const w = WEATHER[S.wx]; sky.set(S.hour % 24, w); const a = U.uAmb.value, s = U.uSunCol.value, L = (a.x + a.y + a.z) / 3 + (s.x + s.y + s.z) / 3 * .3; post.fin.u.ex.value = clamp(1.5 / (L + .42), .3, 2.6); post.pfx.u.vS.value = w.vol * .02 * (1 + sky.night * 1.5); dirtySky = false; }
+function setSky() { const w = WEATHER[S.wx]; sky.set(S.hour % 24, w); const a = U.uAmb.value, s = U.uSunCol.value, L = (a.x + a.y + a.z) / 3 + (s.x + s.y + s.z) / 3 * .3; post.fin.u.ex.value = clamp(1.5 / (L + .42), .3, 2.6 - 1 * w.wet * sky.night); post.fin.u.tint.value.set(...(w.dust ? [1.2, .98, .7] : [1.05, 1, .93])); post.pfx.u.vS.value = w.vol * .02 * (1 + sky.night * 1.5); dirtySky = false; }
 
 async function boot() {
   const ctx = $('gl').getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' }); if (!ctx) throw new Error('este navegador no tiene WebGL 2'); if (!window.Worker) throw new Error('este navegador no admite Web Workers');
@@ -70,7 +70,7 @@ async function boot() {
   city = new City(scene); city.R = q.R; await city.load(v => prog(v * .6, `Descargando calles, edificios y relieve… ${Math.round(v * 100)} %`));
   prog(.62, 'Fabricando asfalto, estuco, cantería y adoquín…'); await tick();[U.uTA.value, U.uTB.value] = bake(r, q.tex); gfx();
   prog(.7, 'Calculando el cielo…'); await tick(); sky = new Sky(r, scene); setSky();
-  prog(.74, 'Levantando 39.535 edificios…'); await tick(); const P0 = PLACES[S.place], px = +(Q.get('x') || P0[1]), pz = +(Q.get('z') || P0[2]); city.phys = phys;
+  prog(.74, 'Levantando 39.526 edificios…'); await tick(); const P0 = PLACES[S.place], px = +(Q.get('x') || P0[1]), pz = +(Q.get('z') || P0[2]); city.phys = phys;
   nav = new Nav(city); props = new Props(scene, city, q); tf = new Traffic(scene, city, { cars: target(), parked: 200 }); city.onTile = (a, b) => { tf.park(a, b); refillT = Math.max(refillT, .01); }; city.onDrop = (a, b) => tf.unpark(a, b);
   city.start(px, pz); city.w.onerror = e => fail(new Error('falló la generación de la ciudad: ' + (e.message || 'Web Worker bloqueado')));
   prog(.8, 'Plantando palmeras y colgando rótulos…'); await tick(); extra = landmarks(scene, city); fx = new Particles(scene); snd = new Sound(); pl = new Player(scene, phys, fx, snd); pl.set(S.car, S.col); rig = new Rig(cam, city);
@@ -91,7 +91,7 @@ function sim(dt) {
   const v = pl.v; v.step(dt, ctl); ctl.up = ctl.down = 0; tf.update(dt, v); tf.collidePlayer(v); if (tf.cars.length < 900 && Math.random() < .5) tf.spawn(v.p[0], v.p[2], true); pl.shift = 0;
   if (city.onRoad(v.p[0], v.p[2]) && v.w.every(w => w.ground) && v.up[1] > .9) { if (!safe || Math.hypot(safe[0] - v.p[0], safe[1] - v.p[2]) > 12) safe = [v.p[0], v.p[2], v.yaw]; }
   if (v.p[1] < -.6 && city.isSea(v.p[0], v.p[2])) { if (!sunk) { sunk = .001; snd.on && snd.hit(.5); for (let i = 0; i < 140; i++) fx.emit(3, v.p[0] + (Math.random() - .5) * 4, .1, v.p[2] + (Math.random() - .5) * 4, (Math.random() - .5) * 7, 3 + Math.random() * 7, (Math.random() - .5) * 7, 1.1 + Math.random(), .16, 0); toast('Al agua. La grúa te devuelve a la calzada.'); } v.v = v.v.map((a, i) => a * (1 - dt * 2.5) + (i === 1 ? dt * 6 : 0)); sunk += dt; if (sunk > 2.2) recover(); }
-  else if (v.p[1] < -20 || !v.p.every(Number.isFinite)) recover();
+  else if (v.up[1] < .25 && Math.hypot(...v.v) < 1.5) { flipT += dt; if (flipT > 2.5) { recover(true); toast('Coche volcado: de vuelta al carril'); } } else flipT = 0; if (v.p[1] < -20 || !v.p.every(Number.isFinite)) recover();
 }
 function recover(rep) { const p = safe || [0, 0, 0], s = rep ? spot(pl.v.p[0], pl.v.p[2], pl.v.yaw) : spot(p[0], p[1], p[2]); place(...s); pl.repair(); }
 function loop(t) {
@@ -167,5 +167,5 @@ function mapUI() {
   c.onpointerup = e => { P.delete(e.pointerId); if (mv < 6) { const x = M.x + (e.clientX - innerWidth / 2) / M.k, z = M.z + (e.clientY - innerHeight / 2) / M.k; M.sel = [x, z]; const v = pl.v; nav.plan(v.p[0], v.p[2], v.yaw, x, z); $('mgo').disabled = false; drawMap(); } }; c.onpointercancel = e => P.delete(e.pointerId); c.addEventListener('wheel', e => { e.preventDefault(); const f = Math.exp(-e.deltaY * .0014), k = clamp(M.k * f, .05, 3), dx = e.clientX - innerWidth / 2, dy = e.clientY - innerHeight / 2; M.x += dx / M.k - dx / k; M.z += dy / M.k - dy / k; M.k = k; drawMap(); }, { passive: false });
   $('mx').onclick = closeMap; $('mclr').onclick = () => { nav.route = nav.dest = M.sel = null; $('mgo').disabled = true; drawMap(); }; $('mgo').onclick = async () => { const s = M.sel; closeMap(); if (!s) return; nav.route = nav.dest = null; toast('Viajando…'); await goto(...s); state = 'play'; };
 }
-window.juego = { get v() { return pl.v; }, get tf() { return tf; }, get city() { return city; }, get props() { return props; }, get rig() { return rig; }, get pl() { return pl; }, get r() { return r; }, get post() { return post; }, get nav() { return nav; }, get cam() { return cam; }, S, U, sim, frame, goto, place, spot, fill, setState: s => state = s, get state() { return state; }, wet, sky: () => { dirtySky = true; } };
+window.juego = { ctl: c => Object.assign(ctl, c), get v() { return pl.v; }, get tf() { return tf; }, get city() { return city; }, get props() { return props; }, get rig() { return rig; }, get pl() { return pl; }, get r() { return r; }, get post() { return post; }, get nav() { return nav; }, get cam() { return cam; }, S, U, sim, frame, goto, place, spot, fill, setState: s => state = s, get state() { return state; }, wet, sky: () => { dirtySky = true; } };
 boot().then(async () => { const n = +(Q.get('n') || 0); if (n) { state = 'wait'; for (let i = 0; i < 300 && !city.allChunks; i++) await new Promise(r => setTimeout(r, 50)); if (Q.get('free')) { cam.position.set(...Q.get('free').split(',').slice(0, 3).map(Number)); const f = Q.get('free').split(',').slice(3).map(Number); rig.update = rig.menu = () => { cam.lookAt(...f); cam.fov = 60; cam.clearViewOffset(); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); }; } window.__fix = 1; state = Q.get('go') ? 'play' : 'menu'; const b = state; state = 'wait'; const pre = +(Q.get('pre') || 0); for (let i = 0; i < pre * 30; i++) sim(1 / 30); for (let i = 0; i < n; i++) { state = b; frame(1 / 30); state = 'wait'; } } $('load').classList.add('out'); setTimeout(() => $('load').hidden = true, 900); await new Promise(r => setTimeout(r, n ? 950 : 0)); window.done = 1; }).catch(fail);

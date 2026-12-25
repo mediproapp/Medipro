@@ -24,7 +24,7 @@ export class Props {
       #ifdef USE_INSTANCING
        vec3 ip=instanceMatrix[3].xyz; vCI=vec3(fract(ip.x*.37),fract(ip.z*.53),fract(ip.x*.11+ip.z*.17)); if(aK.x>.5){float w=sin(uTime*1.7+ip.x*.3+position.y*.4)+.5*sin(uTime*3.9+ip.z+position.x*1.3);transformed+=vec3(.05,.02,.035)*w*(aK.x<1.5?aK.z*2.2:.7);}
       #endif`,
-      fs: `${FD} vec3 c; float r_=.7; vec3 nW=wN; if(vK.x<.5){vec4 a=tA(13.,vec2(vK.y,vK.z*.8));vec4 b=tB(13.,vec2(vK.y,vK.z*.8));c=a.rgb*1.1;r_=.95;lpAO=b.z;nW=normalize(wN+vec3(0.,b.y,0.)*.8+vec3(-wN.z,0.,wN.x)*b.x*.8);}
+      fs: `if(vK.x>.5&&length(vWP-cameraPosition)<1.2+2.6*ign(gl_FragCoord.xy))discard; ${FD} vec3 c; float r_=.7; vec3 nW=wN; if(vK.x<.5){vec4 a=tA(13.,vec2(vK.y,vK.z*.8));vec4 b=tB(13.,vec2(vK.y,vK.z*.8));c=a.rgb*1.1;r_=.95;lpAO=b.z;nW=normalize(wN+vec3(0.,b.y,0.)*.8+vec3(-wN.z,0.,wN.x)*b.x*.8);}
        else if(vK.x<1.5){c=mix(vec3(.05,.10,.022),vec3(.12,.19,.045),vK.z*.7+vCI.z*.3);r_=.45;lpAO=mix(.45,1.,vK.z);} else if(vK.x<2.5){c=mix(vec3(.05,.105,.02),vec3(.09,.15,.035),vCI.z)*(lf*lf*2.6);if(vCI.x>.94)c=mix(c,vec3(.55,.12,.05),step(.62,lf)*.8);if(vCI.x<.04)c=mix(c,vec3(.36,.16,.5),step(.5,lf)*.85);r_=.6;} else {c=vec3(.23,.16,.085);}
        if(vK.x>.5){ if(dot(nW,V_)<0.)nW=normalize(nW+V_*.6); float tr=pow(sat(dot(-V_,uSunDir)),3.)*.5+.12; lpExtra+=c*uSunCol*tr*lpShadow(vWP,uSunDir)*vec3(1.1,1.2,.4)*.55; }
        diffuseColor.rgb=c;roughnessFactor=r_;normal=normalize((viewMatrix*vec4(nW,0.)).xyz);` });

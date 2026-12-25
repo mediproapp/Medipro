@@ -230,6 +230,16 @@ for i, e in enumerate(edges):
 surf = [e['g'].buffer(e['w']/2, cap_style='round', quad_segs=4) for e in edges if not e['deck'] and not e['hid']]
 fast = [e['cl'] < 2 for e in edges if not e['deck'] and not e['hid']]
 sut = STRtree(surf)
+# pasillo libre: ninguna fachada puede invadir el carril (huellas y ejes de fuentes distintas no casan al centímetro)
+lane = [e['g'].buffer(min(e['w']/2-.1, max(1.75, e['w']/2-.5)), quad_segs=3) for e in edges if not e['deck'] and not e['hid'] and e['cl'] < 8]
+ltr = STRtree(lane); nb, cut = [], [0, 0.]
+for b in B:
+    p = b['p']; hit = [lane[i] for i in ltr.query(p, predicate='intersects')]
+    if hit:
+        q = SUB(p, unary_union(hit)); cut[0] += 1; cut[1] += p.area-q.area
+        nb += [dict(b, p=k) for k in polys(q.buffer(-.15).buffer(.15, join_style='mitre')) if k.area > 7]
+    else: nb.append(b)
+print('edificios recortados', cut, len(B), '->', len(nb)); B = nb; allb = [b['p'] for b in B]; btree = STRtree(allb)
 # ---------- usos del suelo ----------
 LU = load(f"select subtype,class,geometry from {P('land_use')}")
 lay = {'plaza': [], 'grass': [], 'pitch': [], 'lot': []}
@@ -288,6 +298,9 @@ def tile(a):
     take('a', beach)
     hull = bl.buffer(9, quad_segs=2).buffer(-8, quad_segs=2)
     take('l', unary_union([hull, near(lt['lot'], mg)]), .3)
+    wide = AND(left.buffer(-6, quad_segs=2).buffer(7, quad_segs=2),left)   # los retales estrechos entre calle y fachada son acera, no descampado
+    urb = bl.buffer(26, quad_segs=2)
+    take('s', AND(SUB(left,wide),urb))
     take('e', left, .3)
     # muro de costa
     sh = shapely.intersection(ocean.boundary,bx) if shapely.intersects(ocean,bx) else None
