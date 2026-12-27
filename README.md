@@ -11,8 +11,8 @@
 
 <p align="center">
   <a href="https://mediproapp.github.io/Medipro/"><b>🌐 Ver la web</b></a> ·
-  <a href="https://github.com/mediproapp/Medipro/releases/download/v6.2.0/Medipro-Instalador-6.2.0.exe"><b>⬇️ Descargar para Windows</b></a> ·
-  <a href="https://github.com/mediproapp/Medipro/releases/download/v6.2.0/Medipro-6.2.0.apk"><b>🤖 Descargar para Android</b></a>
+  <a href="https://mediproapp.github.io/Medipro/#descargar"><b>⬇️ Descargar para Windows</b></a> ·
+  <a href="https://mediproapp.github.io/Medipro/downloads/Medipro-6.2.0.apk"><b>🤖 Descargar para Android</b></a>
 </p>
 
 <p align="center">
@@ -45,8 +45,8 @@ Medipro es una app de estudio para estudiantes de Medicina. Tus tareas, notas y 
 
 | | Archivo | Tamaño |
 |---|---|---|
-| 🪟 **Windows** | [Medipro-Instalador-6.2.0.exe](https://github.com/mediproapp/Medipro/releases/download/v6.2.0/Medipro-Instalador-6.2.0.exe) | 131,8 MB |
-| 🤖 **Android** | [Medipro-6.2.0.apk](https://github.com/mediproapp/Medipro/releases/download/v6.2.0/Medipro-6.2.0.apk) | 35,3 MB |
+| 🪟 **Windows** | [Instalador desde la web](https://mediproapp.github.io/Medipro/#descargar) | 131,8 MB |
+| 🤖 **Android** | [Medipro-6.2.0.apk](https://mediproapp.github.io/Medipro/downloads/Medipro-6.2.0.apk) | 35,3 MB |
 
 **Windows.** Abre el instalador. Como no lleva firma digital de pago, Windows puede mostrar «Windows protegió su PC»: pulsa *Más información* y después *Ejecutar de todas formas*.
 

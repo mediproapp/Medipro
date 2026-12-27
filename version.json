@@ -11,12 +11,12 @@
   "En Android me quedo fuera de la app con el reloj, con widget y notificación nuevos."
  ],
  "win": {
-  "u": "https://github.com/mediproapp/Medipro/releases/download/v6.2.0/Medipro-Instalador-6.2.0.exe",
+  "u": "",
   "sha": "21d56147ae98e7dfb483ec2063b6297407e14a3a39ff8d38e6b7a2265cbad48f",
   "mb": 131.8
  },
  "apk": {
-  "u": "https://github.com/mediproapp/Medipro/releases/download/v6.2.0/Medipro-6.2.0.apk",
+  "u": "https://mediproapp.github.io/Medipro/downloads/Medipro-6.2.0.apk",
   "sha": "65d0641440c4e97c63d10df4c895db7779529a49f78af0de47e465639beab99f",
   "mb": 35.3
  },
