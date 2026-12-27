@@ -1,0 +1,24 @@
+{
+ "v": "6.2.0",
+ "fecha": "2026-12-27",
+ "min": "0",
+ "porque": "",
+ "nov": [
+  "Primero lo de hoy y lo atrasado, en trozos si hace falta. Lo de dentro de tres días, solo si te sobra tiempo.",
+  "De noche te mando a descansar, salvo que sueles estudiar a esas horas.",
+  "Juega conmigo: chócala, haz que baile, invítame a un café o respiramos juntos un minuto.",
+  "En Windows puedes lanzarme, paseo por tu escritorio y hago cosas por mi cuenta.",
+  "En Android me quedo fuera de la app con el reloj, con widget y notificación nuevos."
+ ],
+ "win": {
+  "u": "https://github.com/mediproapp/Medipro/releases/download/v6.2.0/Medipro-Instalador-6.2.0.exe",
+  "sha": "21d56147ae98e7dfb483ec2063b6297407e14a3a39ff8d38e6b7a2265cbad48f",
+  "mb": 131.8
+ },
+ "apk": {
+  "u": "https://github.com/mediproapp/Medipro/releases/download/v6.2.0/Medipro-6.2.0.apk",
+  "sha": "65d0641440c4e97c63d10df4c895db7779529a49f78af0de47e465639beab99f",
+  "mb": 35.3
+ },
+ "reg": "https://script.google.com/macros/s/AKfycbxHLuukR-E26znBj9luGA4EPWyo2XOh6uUesR8rvTqEmtoyQH_k0yHtJET0U2dtWM8Lug/exec"
+}

@@ -113,47 +113,4 @@ const directory=[
 const selectGroup=choices('#groups',directory.map(x=>[x[0]]),i=>{
  const dest=$('#catalogList'),changed=dest.childElementCount>0;dest.innerHTML=directory[i][1].map(([ic,t,d])=>'<div class="feature">'+icon(ic)+'<div><h3>'+t+'</h3><p>'+d+'</p></div></div>').join('');if(changed)appear(dest)
 });
-const packages={
- win:{name:'Medipro-Instalador-3.4.0.exe',len:103425715,parts:7,hash:'8f5ef672112e20f4d249ff1af09bc3ffc2250fb6cecb9a090e3134bc7cca8277'},
- android:{name:'Medipro-3.4.0.apk',len:10385367,parts:1,hash:'e38c4dc06b61c9bdbacdb5ad2d8e23d92d6ab03dbce33e10a580246249806c21'}
-};
-$('#hashes').innerHTML=Object.values(packages).map(d=>'<div><b>'+d.name+'</b><code>'+d.hash+'</code></div>').join('');
-let controller,saveURL;
-const transfer=$('#transfer'),dlStatus=$('#status'),progress=$('#transfer progress'),saveAgain=$('#saveAgain'),cancel=$('#stopDl');
-async function getInstaller(key){
- if(controller)return;
- const d=packages[key];controller=new AbortController();const {signal}=controller;
- transfer.hidden=false;saveAgain.hidden=true;progress.hidden=false;progress.value=0;cancel.hidden=false;
- if(saveURL){URL.revokeObjectURL(saveURL);saveURL=null}
- $$('[data-download]').forEach(x=>x.disabled=true);
- dlStatus.textContent='Preparando '+d.name+'…';
- if(transfer.getBoundingClientRect().bottom>innerHeight)transfer.scrollIntoView({block:'center'});
- try{
- const out=new Uint8Array(d.len);let received=0;
- for(let i=0;i<d.parts;i++){
- const path='downloads/'+d.name+(d.parts>1?'.part'+String(i).padStart(2,'0'):'');
- const start=received;
- for(let retry=0;retry<3;retry++){
- try{
- received=start;const r=await fetch(path,{signal});
- if(!r.ok||r.headers.get('content-type')?.includes('text/html'))throw new Error('Unavailable');
- const reader=r.body.getReader();
- while(true){const {done,value}=await reader.read();if(done)break;out.set(value,received);received+=value.length;
- let pct=Math.floor(99*received/d.len);progress.value=pct;dlStatus.textContent='Descargando Medipro · '+pct+' %'}
- if(received-start!==Math.min(d.len-start,16777216))throw new Error('Bad length');
- break
- }catch(err){if(signal.aborted||retry===2)throw err;dlStatus.textContent='Reconectando…';await new Promise(r=>setTimeout(r,800))}
- }
- }
- dlStatus.textContent='Comprobando el archivo…';
- const buf=await crypto.subtle.digest('SHA-256',out);
- if(signal.aborted)throw new Error('Canceled');
- if(Array.from(new Uint8Array(buf),n=>n.toString(16).padStart(2,'0')).join('')!==d.hash)throw new Error('Integrity');
- const blob=new Blob([out],{type:key==='win'?'application/octet-stream':'application/vnd.android.package-archive'});saveURL=URL.createObjectURL(blob);
- saveAgain.download=d.name;saveAgain.href=saveURL;saveAgain.hidden=false;saveAgain.click();
- progress.value=100;dlStatus.textContent=key==='win'?'Archivo verificado. Ábrelo para instalar: si Windows dice «Windows protegió su PC», pulsa «Más información» y «Ejecutar de todas formas».':'Archivo verificado. Ábrelo en el móvil: si te lo pide, permite instalar aplicaciones de origen desconocido.';
- }catch(e){progress.hidden=true;dlStatus.textContent=signal.aborted?'Descarga cancelada.':e.message==='Integrity'?'La verificación ha fallado. El archivo no se ha guardado.':'No se pudo completar la descarga. Comprueba tu conexión y vuelve a elegir el dispositivo.'}
- finally{controller=null;cancel.hidden=true;$$('[data-download]').forEach(x=>x.disabled=false)}
-}
-cancel.onclick=()=>controller?.abort();
-$$('[data-download]').forEach(b=>b.onclick=()=>getInstaller(b.dataset.download));
+$('#hashes').innerHTML=[['Medipro-Instalador-6.2.0.exe','21d56147ae98e7dfb483ec2063b6297407e14a3a39ff8d38e6b7a2265cbad48f'],['Medipro-6.2.0.apk','65d0641440c4e97c63d10df4c895db7779529a49f78af0de47e465639beab99f']].map(d=>'<div><b>'+d[0]+'</b><code>'+d[1]+'</code></div>').join('');

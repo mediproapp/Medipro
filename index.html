@@ -10,10 +10,11 @@
 <link rel="preload" href="fonts/700Bold.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="media/cosmos.webp" as="image">
 <link rel="preload" href="media/medi.webp" as="image">
-<link rel="stylesheet" href="style.css?v=cielo4k">
-<script src="app.js?v=cielo4k" defer></script>
-<link rel="stylesheet" href="journey.css?v=cielo4k">
-<script src="journey.js?v=cielo4k" defer></script>
+<link rel="stylesheet" href="style.css?v=6.2.0">
+<script src="app.js?v=6.2.0" defer></script>
+<link rel="stylesheet" href="journey.css?v=6.2.0">
+<script src="journey.js?v=6.2.0" defer></script>
+<style>.nvBig{display:block;width:100%;height:auto;border-radius:26px;border:1px solid #ffffff24;margin:34px 0 0}.nvG{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin:34px 0 0}.nvG figure{margin:0}.nvG img{display:block;width:100%;height:auto;border-radius:26px;border:1px solid #ffffff24}.nvG figcaption{margin-top:14px;font-size:16px;line-height:1.45;opacity:.86}.nvG b{display:block;font-size:19px;margin-bottom:2px}.nov{margin:0 0 16px;padding-left:20px;display:grid;gap:9px;line-height:1.45}a.dlBtn{text-decoration:none}@media(max-width:720px){.nvG{grid-template-columns:1fr 1fr;gap:16px}.nvG figure:last-child{grid-column:1/-1;max-width:60%;margin:auto}}</style>
 </head>
 <body>
 <div class="readline"></div>
@@ -31,7 +32,7 @@
  <section class="hero night" id="inicio" data-scene="0">
 <div class="backdrops" aria-hidden="true"><div class="space"></div><div class="bloom"></div><div class="asterisms"></div><span class="shoot mA"></span><span class="shoot mB"></span></div><div class="shade"></div>  <div class="wrap intro">
    <div class="pitch">
-    <button class="release" data-info><i data-icon="spark"></i>Medipro 3.4.0 <span></span> Novedades<i data-icon="chev"></i></button>
+    <button class="release" data-info><i data-icon="spark"></i>Medipro 6.2.0 <span></span> Novedades<i data-icon="chev"></i></button>
     <div id="copy"><h1>Estudia Medicina<br><em>a tu ritmo.</em></h1>
      <p>Organiza tus clases, prepara el MIR y dirige tu propio hospital virtual con Medi, el búho que aprende contigo.</p></div>
     <div class="actions">
@@ -65,6 +66,14 @@
   </div>
  </section>
 
+<section class="night pad nv" id="novedades">
+ <div class="wrap">
+ <div class="title center reveal"><div class="kicker"><i data-icon="spark"></i>Novedades · 6.2.0</div><h2>Medi sabe <span class="gradient">cuándo parar.</span></h2><p>Te propone lo de hoy y lo atrasado, en trozos que caben en tu rato. Y si es tarde y no sueles estudiar a esas horas, te manda a dormir.</p></div>
+ <img class="nvBig reveal" src="media/n-hoy.webp" width="1800" height="1075" loading="lazy" alt="Pantalla Hoy de Medipro 6.2.0: la tarea que toca, el arco del día y los próximos exámenes">
+ <div class="nvG reveal"><figure><img src="media/n-noche.webp" width="620" height="1342" loading="lazy" alt="De noche, Medi duerme y propone seguir mañana"><figcaption><b>De noche, descanso</b>Deja lo pendiente para tu hora de empezar.</figcaption></figure><figure><img src="media/n-gafas.webp" width="620" height="1342" loading="lazy" alt="Medi con gafas de sol"><figcaption><b>Juega con él</b>Cuanto más estudiáis juntos, más confianza coge.</figcaption></figure><figure><img src="media/n-respira.webp" width="620" height="1342" loading="lazy" alt="Ejercicio de respiración de un minuto con Medi"><figcaption><b>Respirad juntos</b>Un minuto, para antes de un examen.</figcaption></figure></div>
+ <img class="nvBig reveal" src="media/n-fuera.webp" width="1600" height="764" loading="lazy" alt="Widget, notificación del bloque y Medi flotante en Android"><p class="demohint">Fuera de la app, en Android: widget, notificación del bloque y Medi flotante. Recreación a partir del diseño de la app.</p>
+ </div>
+</section>
 <section class="pad paper" id="funciones">
  <div class="wrap">
  <div class="title center reveal"><div class="kicker"><i data-icon="layout"></i>Medipro por dentro</div><h2>Un día con Medipro</h2><p>Marca una tarea, consulta el horario o empieza un pomodoro. Aquí puedes probar las vistas de la app con datos de ejemplo.</p></div>
@@ -172,11 +181,13 @@
   <div class="wrap split">
    <div class="title reveal"><div class="kicker"><i data-icon="question"></i>Ayuda</div><h2>Preguntas<br>frecuentes</h2><img class="faqBird" loading="lazy" src="media/m13.webp" alt="Medi pensando"></div>
    <div class="accordion reveal">
-    <details><summary>¿En qué dispositivos puedo usar Medipro?</summary><p>La versión 3.4.0 está disponible como instalador para Windows y como APK para Android. Por ahora esta página no ofrece una versión para iOS, iPadOS ni macOS.</p></details>
+    <details><summary>¿En qué dispositivos puedo usar Medipro?</summary><p>La versión 6.2.0 está disponible como instalador para Windows y como APK para Android. Por ahora esta página no ofrece una versión para iOS, iPadOS ni macOS.</p></details>
     <details><summary>¿Necesito conexión para estudiar?</summary><p>Puedes organizar tareas, usar el temporizador y revisar los datos que hayas guardado en el dispositivo sin conexión. Para traer contenido nuevo de Notion o descargar archivos necesitas internet.</p></details>
     <details><summary>¿Cómo sincronizo el ordenador y el móvil?</summary><p>Conecta ambos a la misma red wifi. En Ajustes, abre la sincronización en Windows y utiliza el lector de QR de Medipro en Android para vincularlos. También puedes exportar una copia de seguridad e importarla en otro dispositivo.</p></details>
     <details><summary>¿Puedo traer mis apuntes y mi horario?</summary><p>Sí. Desde Ajustes puedes conectar Notion y elegir las páginas que quieres consultar. Para el horario, importa un archivo .ics de tu calendario o añade las clases y prácticas a mano.</p></details>
     <details><summary>¿Cómo consigo entrar al hospital?</summary><p>El hospital se abre al alcanzar el nivel 10, con 2700 XP. Si ya habías entrado con un código en una versión anterior, conservas el acceso al actualizar en el mismo dispositivo.</p></details>
+    <details><summary>¿Cómo me entero de que hay una versión nueva?</summary><p>Desde la 6.2, Medi te avisa dentro de la app con lo que cambia y un botón para descargarla. Nunca en mitad de un bloque, y tus datos no se tocan. Si tienes una versión anterior, descarga la 6.2 desde aquí una vez.</p></details>
+    <details><summary>¿Qué datos salen de mi dispositivo?</summary><p>Tus tareas, notas, horarios y lo que aprende MediAI se quedan en tu dispositivo. La app consulta aquí si hay versión nueva y envía el nombre de usuario que pusiste, la versión y si usas Windows o Android a quien hace Medipro. Puedes desactivarlo en Ajustes. Más en <a href="privacidad.html">Privacidad</a>.</p></details>
     <details><summary>¿Qué pasa con mis cartas al actualizar?</summary><p>Si ya tenías cartas, conservas el acceso al álbum. Para quien empieza, se desbloquea en el nivel 5, con 700 XP. La segunda y tercera copias de una carta le dan estrellas. Desde la cuarta se convierten en fragmentos.</p></details>
     <details><summary>¿Se guarda lo que pruebo en esta web?</summary><p>Los ejemplos se reinician al recargar la página. Las tareas, las notas y las cartas de demostración son independientes de tu perfil en la aplicación.</p></details>
     <details><summary>¿Cómo instalo Medipro?</summary><p><b>Windows:</b> abre el instalador .exe. Como no lleva firma digital de pago, Windows puede mostrar «Windows protegió su PC»: pulsa «Más información» y después «Ejecutar de todas formas».</p><p><b>Android:</b> abre el archivo .apk descargado. Si el móvil lo pide, permite que tu navegador o gestor de archivos instale aplicaciones de origen desconocido y vuelve a abrirlo.</p><p>Si ya tenías Medipro, se actualiza encima y conservas tus datos.</p></details>
@@ -185,23 +196,22 @@
  </section>
  <section class="night pad download" id="descargar">
   <div class="wrap center">
-   <div class="title reveal"><img class="dlBird" loading="lazy" src="media/medi.webp" alt="Medi saludando"><h2>Descarga <span class="gradient">Medipro</span></h2><p>Elige tu dispositivo para descargar la versión 3.4.0.</p></div>
+   <div class="title reveal"><img class="dlBird" loading="lazy" src="media/medi.webp" alt="Medi saludando"><h2>Descarga <span class="gradient">Medipro</span></h2><p>Elige tu dispositivo para descargar la versión 6.2.0.</p></div>
    <div class="downloads reveal">
-    <button data-download="win" class="dlBtn"><i data-icon="windows"></i><span>Windows<small>Instalador EXE · 103,4 MB</small></span><i data-icon="download"></i></button>
-    <button data-download="android" class="dlBtn"><i data-icon="android"></i><span>Android<small>Archivo APK · 10,4 MB</small></span><i data-icon="download"></i></button>
+    <a data-dl href="https://github.com/mediproapp/Medipro/releases/download/v6.2.0/Medipro-Instalador-6.2.0.exe" class="dlBtn"><i data-icon="windows"></i><span>Windows<small>Instalador EXE · 131,8 MB</small></span><i data-icon="download"></i></a>
+    <a data-dl href="https://github.com/mediproapp/Medipro/releases/download/v6.2.0/Medipro-6.2.0.apk" class="dlBtn"><i data-icon="android"></i><span>Android<small>Archivo APK · 35,3 MB</small></span><i data-icon="download"></i></a>
    </div>
-   <div id="transfer" hidden><div class="progressHead"><span id="status" role="status"></span><button id="stopDl" hidden>Cancelar</button></div><progress value="0" max="100" aria-label="Progreso de la descarga"></progress><a id="saveAgain" hidden>Guardar el archivo de nuevo</a></div>
    <button class="integrity" data-info><i data-icon="shield"></i>Información de la versión y los archivos</button>
   </div>
  </section>
 </main>
-<footer class="night"><div class="wrap"><a class="brand" href="#inicio"><img src="media/brand.webp" alt="" width="38" height="38">Medipro</a><div class="footerLinks"><a href="#niveles">Niveles</a><a href="#funciones">Funciones</a><a href="#medi">Medi</a><a href="#hospital">Hospital</a><a href="#album">Álbum</a><a href="#preguntas">Preguntas frecuentes</a><button data-film>Ver tráiler</button></div><a href="#inicio" class="circle" aria-label="Volver arriba"><i data-icon="up"></i></a></div><p class="wrap">© 2026 Jaime Andrés González González <span>Herramienta educativa para estudiantes de Medicina.</span></p></footer>
+<footer class="night"><div class="wrap"><a class="brand" href="#inicio"><img src="media/brand.webp" alt="" width="38" height="38">Medipro</a><div class="footerLinks"><a href="#niveles">Niveles</a><a href="#funciones">Funciones</a><a href="#medi">Medi</a><a href="#hospital">Hospital</a><a href="#album">Álbum</a><a href="#novedades">Novedades</a><a href="#preguntas">Preguntas frecuentes</a><a href="privacidad.html">Privacidad</a><button data-film>Ver tráiler</button></div><a href="#inicio" class="circle" aria-label="Volver arriba"><i data-icon="up"></i></a></div><p class="wrap">© 2026 Jaime Andrés González González <span>Herramienta educativa para estudiantes de Medicina.</span></p></footer>
 <dialog id="film" aria-label="Tráiler de Medipro">
- <div class="modalBar"><b>Medipro 3.4.0 · De los apuntes a la guardia</b><button aria-label="Cerrar tráiler" class="circle close"><i data-icon="x"></i></button></div>
+ <div class="modalBar"><b>Medipro · De los apuntes a la guardia</b><button aria-label="Cerrar tráiler" class="circle close"><i data-icon="x"></i></button></div>
  <video src="media/guardia-4k.mp4" controls preload="none" playsinline aria-label="Tráiler de Medipro en español"></video>
 </dialog>
-<dialog class="info" id="info" aria-labelledby="infoTitle"><div class="modalBar"><b id="infoTitle">Medipro 3.4.0</b><button aria-label="Cerrar" class="circle close"><i data-icon="x"></i></button></div>
- <div class="infoIn"><p>Medi estrena nuevas expresiones en 3D. Ahora puedes desbloquear el álbum en el nivel 5 y dirigir el hospital en el nivel 10. Las cartas legendarias muestran hitos de la medicina.</p><a class="newsLink close" href="#niveles">Probar los desbloqueos</a><h3>Archivos de instalación</h3><p>La web compara la huella SHA-256 de cada descarga con la del archivo original antes de guardarlo.</p>
+<dialog class="info" id="info" aria-labelledby="infoTitle"><div class="modalBar"><b id="infoTitle">Medipro 6.2.0</b><button aria-label="Cerrar" class="circle close"><i data-icon="x"></i></button></div>
+ <div class="infoIn"><ul class="nov"><li>Primero lo de hoy y lo atrasado, en trozos si hace falta. Lo de dentro de tres días, solo si te sobra tiempo.</li><li>De noche te mando a descansar, salvo que sueles estudiar a esas horas.</li><li>Juega conmigo: chócala, haz que baile, invítame a un café o respiramos juntos un minuto.</li><li>En Windows puedes lanzarme, paseo por tu escritorio y hago cosas por mi cuenta.</li><li>En Android me quedo fuera de la app con el reloj, con widget y notificación nuevos.</li></ul><a class="newsLink close" href="#novedades">Ver las novedades</a><h3>Archivos de instalación</h3><p>Esta es la huella SHA-256 de cada archivo original, por si quieres comprobar el tuyo.</p>
  <div id="hashes"></div><a href="#descargar" class="btn mainbtn close"><i data-icon="download"></i>Ir a descargas</a></div>
 </dialog>
 <dialog id="finder" aria-label="Buscar en Medipro"><div class="modalBar"><b>Buscar en Medipro</b><button aria-label="Cerrar buscador" class="circle close"><i data-icon="x"></i></button></div>
